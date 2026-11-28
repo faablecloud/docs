@@ -6,7 +6,7 @@ rank: low
 
 # Terms of Service
 
-**Last updated:** 28 October 2026
+**Last updated:** 28 November 2026
 
 These Terms of Service (this "Agreement") govern your access to and use of the Faable cloud platform — including our websites, dashboard, APIs, CLI, Faable Deploy, Faable Auth, and any related services (together, the "Services") — provided by **Faable Cloud SLU** ("Faable", "we", "us", "our").
 
@@ -41,11 +41,17 @@ Plans, prices, entitlements, and support tiers are described on the [Pricing](pr
 
 ## 4. Your content
 
-"Your Content" means all software, source code, container images, data, configuration, text, and other material you or your users upload, deploy, store, or transmit through the Services — including the personal data of your own end users.
+"Your Content" means all software, source code, container images, data, configuration, text, and other material you or your users upload, deploy, store, or transmit through the Services — including the personal data of your own end users — except Provided Software, described below.
 
 **You own Your Content.** We claim no ownership over it.
 
 You grant us a worldwide, non-exclusive, royalty-free licence to host, store, copy, transmit, build, execute, and display Your Content **solely** to the extent needed to (a) provide and maintain the Services you asked for, (b) create and restore backups, and (c) protect the Services, our other customers, and third parties against fraud, malware, and abuse. This licence ends when Your Content is deleted, except for backup copies pending their expiry.
+
+**Provided Software in managed projects.** Some projects are set up and run for you by Faable or by an organisation acting on its behalf (a "managing organisation"), and the project's plan is managed by it. Software, source code, designs, and other material that Faable or the managing organisation develops or deploys in such a project ("Provided Software") is **not** Your Content. It remains the property of Faable or the managing organisation, even after a copy is handed over to you. Unless agreed otherwise in writing:
+
+- you may use, modify, and extend Provided Software **only to run it on the Services**, within your project, while it has an active plan;
+- running Provided Software, or any work derived from it, outside the Services requires our prior written agreement; and
+- your own modifications are Your Content, but this paragraph keeps applying to the Provided Software they contain.
 
 You are solely responsible for Your Content: for having the rights to it, for its legality, and for having a valid legal basis for any personal data it contains. Our handling of that personal data is governed by the [Privacy Policy](privacy-policy.md), whose section 10 also constitutes our Data Processing Agreement with you.
 
@@ -121,7 +127,9 @@ They do not apply to liability that cannot lawfully be excluded, including fraud
 
 ## 12. Intellectual property
 
-Faable owns the Services, including the platform, the dashboard, the CLI, the APIs, the documentation, and all associated intellectual property, trademarks, and brand assets. This Agreement grants you a limited, non-exclusive, non-transferable right to use the Services during its term, and nothing more. You may not copy, reverse engineer, or create derivative works from the Services except where mandatory law allows it.
+Faable owns the Services, including the platform, the dashboard, the CLI, the APIs, the documentation, and all associated intellectual property, trademarks, and brand assets. Faable or the managing organisation also owns Provided Software under section 4. This Agreement grants you a limited, non-exclusive, non-transferable right to use the Services during its term, and nothing more. You may not copy, reverse engineer, or create derivative works from the Services except where mandatory law allows it.
+
+Software that we publish under an open-source licence — such as the CLI, the SDKs, and the example code in the documentation — is governed by that licence, which prevails over this section for that software.
 
 You may not use the Faable name, logo, or trademarks without our prior written permission, other than to factually state that you use Faable.
 
