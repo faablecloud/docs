@@ -13,6 +13,7 @@ export default {
   'guide-uptime-kuma': 'Install Uptime Kuma',
   'guide-home-assistant': 'Install Home Assistant',
   'guide-vaultwarden': 'Install Vaultwarden',
+  'guide-gitea': 'Install Gitea',
   'guide-whatsapp-bot': 'Deploy a WhatsApp Bot',
   'guide-discord-bot': 'Deploy a Discord Bot',
   'guide-slack-bot': 'Deploy a Slack App',

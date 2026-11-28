@@ -583,6 +583,10 @@
     "published": "2026-08-11T12:09:26+02:00",
     "modified": "2026-11-06T09:39:53.106Z"
   },
+  "content/deploy/guides/guide-gitea.md": {
+    "published": "2026-11-28T20:26:50.379Z",
+    "modified": "2026-11-28T20:26:50.379Z"
+  },
   "content/deploy/guides/guide-github-app.md": {
     "published": "2026-09-03T12:10:51+02:00",
     "modified": "2026-10-19T06:55:32.936Z"
@@ -637,7 +641,7 @@
   },
   "content/deploy/guides/index.mdx": {
     "published": "2026-10-17T14:48:06.267Z",
-    "modified": "2026-11-28T17:09:00.998Z"
+    "modified": "2026-11-28T20:26:50.379Z"
   },
   "content/deploy/guides/migrate-from-netlify.mdx": {
     "published": "2026-06-27T13:49:17+02:00",
