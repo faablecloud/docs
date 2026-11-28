@@ -12,6 +12,7 @@ export default {
   'guide-n8n': 'Install n8n',
   'guide-uptime-kuma': 'Install Uptime Kuma',
   'guide-home-assistant': 'Install Home Assistant',
+  'guide-vaultwarden': 'Install Vaultwarden',
   'guide-whatsapp-bot': 'Deploy a WhatsApp Bot',
   'guide-discord-bot': 'Deploy a Discord Bot',
   'guide-slack-bot': 'Deploy a Slack App',

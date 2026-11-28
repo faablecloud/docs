@@ -615,6 +615,10 @@
     "published": "2026-08-24T22:47:21+02:00",
     "modified": "2026-11-02T10:25:50.009Z"
   },
+  "content/deploy/guides/guide-vaultwarden.md": {
+    "published": "2026-11-28T17:09:00.998Z",
+    "modified": "2026-11-28T17:09:00.998Z"
+  },
   "content/deploy/guides/guide-vite.md": {
     "published": "2026-09-08T10:38:28+02:00",
     "modified": "2026-10-29T07:57:41.727Z"
@@ -633,7 +637,7 @@
   },
   "content/deploy/guides/index.mdx": {
     "published": "2026-10-17T14:48:06.267Z",
-    "modified": "2026-11-05T10:44:37.253Z"
+    "modified": "2026-11-28T17:09:00.998Z"
   },
   "content/deploy/guides/migrate-from-netlify.mdx": {
     "published": "2026-06-27T13:49:17+02:00",
