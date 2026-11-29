@@ -49,6 +49,10 @@ Every request gets a permanent redirect to the same path and query on the target
 
 A domain that redirects belongs to its target: deleting the target deletes it too.
 
+## Redirecting HTTP to HTTPS
+
+This is a different setting from **Redirect**: it keeps visitors on the same domain and only moves plain HTTP to HTTPS. By default a domain follows its app's setting. To override it, open the domain and pick **Redirect to HTTPS** or **Don't redirect** under **Redirect HTTP to HTTPS**. What each choice does, and which requests are never redirected, is in [Redirecting HTTP to HTTPS](../../platform/security-compliance.md#redirecting-http-to-https).
+
 ## Moving a live domain without downtime
 
 If the domain already serves your site somewhere else, switching its record to Faable first would leave a short window — usually a minute or two — in which visitors reach Faable before its certificate exists and see an HTTPS error. Avoid it by letting Faable issue the certificate **before** any traffic moves:
