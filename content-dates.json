@@ -317,7 +317,7 @@
   },
   "content/auth/roles-and-permissions.md": {
     "published": "2026-10-26T13:01:19.542Z",
-    "modified": "2026-10-31T12:56:13.191Z"
+    "modified": "2026-11-29T10:37:20.106Z"
   },
   "content/auth/saml-vs-oidc.mdx": {
     "modified": "2026-10-11T19:28:36+02:00",
@@ -590,6 +590,10 @@
   "content/deploy/guides/guide-github-app.md": {
     "published": "2026-09-03T12:10:51+02:00",
     "modified": "2026-10-19T06:55:32.936Z"
+  },
+  "content/deploy/guides/guide-home-assistant.md": {
+    "published": "2026-11-29T10:37:20.106Z",
+    "modified": "2026-11-29T10:37:20.106Z"
   },
   "content/deploy/guides/guide-llm-streaming.md": {
     "published": "2026-09-03T12:06:39+02:00",

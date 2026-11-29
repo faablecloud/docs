@@ -1,7 +1,7 @@
 ---
 schema: faq
 title: Install Home Assistant
-description: Run Home Assistant in the cloud on Faable Deploy, hosted in Europe. Always on for your automations, its history in a managed MariaDB with daily backups, its configuration on a persistent volume, and you as its owner from the first minute.
+description: Run Home Assistant in the cloud on Faable Deploy, hosted in Europe. Always on for your automations, its history in a managed MariaDB with daily backups, its configuration on a persistent volume, sign-in through Faable Auth with roles, and you as its owner from the first minute.
 rank: high
 ---
 
@@ -26,7 +26,8 @@ If most of your devices are local, run Home Assistant on a machine at home inste
 - **Always on.** Automations, schedules and notifications run whether or not anyone has it open.
 - **A managed MariaDB** with TLS and daily backups for its history (the recorder). You never handle its password.
 - **A persistent volume** for `configuration.yaml`, your dashboards and settings, backups and the packages integrations install, 5 GB, backed up every night.
-- **You are the owner from the start.** A new Home Assistant gives its owner account to whoever completes its onboarding first. Faable creates that account with your email and a generated password before Home Assistant is reachable, so nobody else can claim it. The rest of the onboarding (your home's location, units, analytics) is yours.
+- **You are the owner from the start.** A new Home Assistant gives its owner account to whoever completes its onboarding first. Faable creates that account before Home Assistant is reachable, so nobody else can claim it, and you sign in as an administrator with Login with Faable. The rest of the onboarding (your home's location, units, analytics) is yours.
+- **Login with Faable.** Its sign-in page shows **Login with Faable**, through your project's [Faable Auth](../../auth/get-started.md) tenant. Only the people you give a Home Assistant role in that tenant get in, and the role decides whether they are an administrator.
 - **Ready behind the edge**: its web server trusts Faable's proxies, so it sees real visitor IPs, and its external URL is its own address, for the mobile app and notifications.
 
 ## What it costs
@@ -42,7 +43,7 @@ Home Assistant needs a **Hobby or Pro** project, because the Free plan has no vo
 
 Open your project, go to **Deploy › Installations** and click **Install an app**. Pick **Home Assistant**, give it a name and click install. The database tier is preselected.
 
-You don't enter an email: **you are the owner**, with the email of your Faable account, which has to be verified. The installation's page follows the install, which takes a few minutes.
+You don't enter an email: **you are the owner**, with the email of your Faable account, which has to be verified. The **Sign-in with Faable Auth** card shows which Auth tenant of your project it signs in with (a new one, named after the project, if it has none). The installation's page follows the install, which takes a few minutes.
 
 ### From the CLI
 
@@ -60,12 +61,35 @@ With the [Faable MCP server](../../cli.md#mcp-server) connected and writes allow
 
 ## After the install
 
-1. Open the installation in the dashboard (**Deploy › Installations**) and click **Show initial password**.
-2. Open your Home Assistant's address and sign in with your Faable account's email as the username and that password.
-3. Finish the onboarding: your home's location, units and analytics.
-4. Change the password in your **profile › Security**.
+1. **Your Faable Auth password.** If your email was new in the project's Auth tenant, you get an email from it to choose a password. If it does not arrive, open the sign-in page and click **Forgot your password?**.
+2. **Sign in.** Open your Home Assistant's address, click **Login with Faable** and sign in with your Faable Auth email and password. You are an administrator, with the `home-assistant-admin` role the install gave you.
+3. **Finish the onboarding**: your home's location, units and analytics.
 
-Add people from **Settings › People**. For the mobile app, use your Home Assistant's address as the server.
+## Login with Faable
+
+Home Assistant signs in with your project's Auth tenant, and **the tenant's roles decide who gets in**. The install creates two roles in the tenant:
+
+| Role                   | In Home Assistant                    |
+| ---------------------- | ------------------------------------ |
+| `home-assistant`       | A user, without administrator rights |
+| `home-assistant-admin` | An administrator                     |
+
+Someone with an account in the tenant but neither role is refused ("User is not in the correct group to access Home Assistant"), and gets no user.
+
+**To let someone in:**
+
+1. **They need an account in your project's Auth tenant.** If they don't have one, add them in the dashboard (**Auth › Users**) and click **Send password setup invitation** on their page: they get an email to choose their password.
+2. **Give them a role.** On their page in **Auth › Users**, under **Roles**, click **Assign roles** and pick `home-assistant` or `home-assistant-admin`.
+3. **They sign in** at your Home Assistant's address with **Login with Faable**. Their Home Assistant user is created at that first sign-in, named after their email.
+
+**To take someone out**, remove their role in **Auth › Users**: their next sign-in is refused. A session they already have open stays open until it ends, so also remove their user in Home Assistant (**Settings › People**) to log them out now.
+
+Good to know:
+
+- **The role counts when their user is created.** Changing someone from `home-assistant-admin` to `home-assistant` later does not take away their administrator rights in Home Assistant: change them in **Settings › People** too.
+- **The mobile app** shows a 6-digit code. On a computer, open your Home Assistant's address, sign in with **Login with Faable**, and under **Use a code from another device** enter the code and click **Approve**.
+
+You can still add local users with a password from **Settings › People**; they sign in with **Default login (username & password)** below the button.
 
 ## Your configuration
 
@@ -81,6 +105,14 @@ They load `faable/platform.yaml`, which Faable rewrites on every start and point
 Home Assistant runs here without the Supervisor, so there are no add-ons (no File editor). Most settings live in the interface; for a change that needs YAML, write to [support](../../platform/support.md).
 
 ## FAQ
+
+### Can anyone with an account in my Auth tenant get in?
+
+No. Only users with the `home-assistant` or `home-assistant-admin` role. An account in the tenant without either role, or someone who signs up on the tenant's sign-in page, is refused.
+
+### I installed Home Assistant before Login with Faable. What changes?
+
+Nothing: it keeps signing in with its owner's email and the password from **Show initial password** in the installation's page. Login with Faable comes with new installations.
 
 ### Can I use my own domain?
 
@@ -101,5 +133,6 @@ Yes. Home Assistant, its volume, its database and its backups stay in the EU.
 ## Related
 
 - [Always on and background workers](../always-on-and-workers.md)
+- [Faable Auth roles](../../auth/roles-and-permissions.md)
 - [Install Uptime Kuma](guide-uptime-kuma.md)
 - [Install n8n](guide-n8n.md)
