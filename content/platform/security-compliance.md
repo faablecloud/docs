@@ -37,7 +37,7 @@ Within the workload cluster:
 
 ## Traffic protection
 
-**TLS everywhere.** Every custom domain and every `*.faable.link` deployment gets a certificate automatically, issued and renewed by the platform. Traffic is served over HTTPS with modern cipher suites. Plain HTTP is not yet redirected for app hostnames: a request to `http://` on your `*.faable.link` host or on a custom domain linked to your app still reaches your app. A setting to redirect it to HTTPS on the same hostname, per app and per domain, is on the way. Until then, if your app must only be used over HTTPS, check `X-Forwarded-Proto` and redirect or reject the request in your app.
+**TLS everywhere.** Every custom domain and every `*.faable.link` deployment gets a certificate automatically, issued and renewed by the platform. Traffic is served over HTTPS with modern cipher suites. Plain HTTP can be redirected to HTTPS on the same hostname: see [Redirecting HTTP to HTTPS](#redirecting-http-to-https).
 
 **Managed request filtering at the edge.** Faable operates a managed [Web Application Firewall](../deploy/security-waf.md) in front of every application, on every plan. Rules are maintained by us as **rulesets** applied fleet-wide, so protection improves for all apps without you changing anything:
 
@@ -51,6 +51,31 @@ Within the workload cluster:
 Matching requests are rejected with `403` **at the edge, before they reach your application** — so they do not consume your compute, do not keep a scaled-to-zero app awake, and do not appear as load in your app. Each app can add its own rules by path, user-agent or query parameter from the CLI or the dashboard; see the [WAF documentation](../deploy/security-waf.md) for the rules, what was stopped, and what the firewall does not inspect. The firewall matches **path, `User-Agent` and query parameter name**: it does not read request bodies and is not a signature engine such as the OWASP Core Rule Set, so it does not detect SQL injection or cross-site scripting — input validation stays in your code.
 
 **Forwarded headers are set by the edge.** Faable's edge does not trust `X-Forwarded-*` headers sent by clients: on every public route it replaces `X-Forwarded-Proto` and `X-Forwarded-Host` with its own values before the request reaches your app. Read the original scheme and host from them, not from the socket: the connection your app sees always comes from an internal Faable proxy, whose address changes as the platform scales and is not a stable allowlist.
+
+### Redirecting HTTP to HTTPS
+
+The edge can answer plain HTTP requests to your app with a permanent redirect to the same URL over HTTPS. The redirect keeps the hostname, the path and the query string:
+
+- `GET` gets a `301`.
+- Every other method, `HEAD` included, gets a `308`, so clients repeat the request with the same method and body. A form posted over plain HTTP still arrives, over HTTPS.
+
+**Per app.** Turn it on or off on your app's page, under **Redirect HTTP to HTTPS**, or set `https_redirect` on the app through the API. It applies to the app's `*.faable.link` host and to every custom domain that follows the app. New apps are created with it on. Apps created before the setting existed have it off until you turn it on, so their plain HTTP traffic doesn't change without notice.
+
+**Per domain.** Each custom domain can follow the app or override it, under **Redirect HTTP to HTTPS** on the domain's page:
+
+| Domain setting            | API value (`https_redirect`) | Plain HTTP to this domain                    |
+| ------------------------- | ---------------------------- | -------------------------------------------- |
+| Same as the app (default) | `null`                       | Follows the app's setting                    |
+| Redirect to HTTPS         | `true`                       | Always redirected                            |
+| Don't redirect            | `false`                      | Served over HTTP, whatever the app's setting |
+
+A few requests are never redirected:
+
+- **Domains without a certificate yet.** There is no HTTPS to send them to. The redirect starts once the domain has its certificate.
+- **Domains that redirect to another domain.** If a domain sends its visitors to another domain of your project, for example `www` to the apex, that redirect already goes to HTTPS.
+- **Certificate validation.** Requests under `/.well-known/acme-challenge/` keep working over plain HTTP, so certificates can still be issued and renewed.
+
+A change takes effect within a couple of minutes, and your app doesn't restart. Clients that don't follow redirects, such as some webhook senders and `curl` without `-L`, get the `301` or `308` instead of your app's response. Give them the `https://` URL. If your app must only be used over HTTPS, you can keep checking `X-Forwarded-Proto` as a second line of defence.
 
 ### Verifying that a request came through the edge
 
