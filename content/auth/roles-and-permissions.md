@@ -20,6 +20,8 @@ Team roles grant no permissions on purpose. A permission is valid across the who
 
 The `roles` claim (with `include_roles_in_access_token` / `include_roles_in_id_token` on the API) lists the names of both kinds, deduplicated and sorted.
 
+A client can also ask for them on its own: with `include_roles_in_id_token` on the [client](clients.md), its ID tokens carry `roles` even when the sign-in asks for no API audience. Apps that only read the ID token, like an OpenID Connect login plugin, use this.
+
 ## How a token is built
 
 With `rbac: true` on the API, a token issued **to a user** (authorization code, refresh, device code, password, OTP, token exchange…) follows these rules:

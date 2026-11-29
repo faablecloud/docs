@@ -91,13 +91,17 @@
     "modified": "2026-09-24T09:46:00+02:00",
     "published": "2026-05-08T13:04:43+02:00"
   },
+  "content/auth/disable-tenant.md": {
+    "published": "2026-11-28T13:02:35.398Z",
+    "modified": "2026-11-28T13:02:35.398Z"
+  },
   "content/auth/email-sending.md": {
     "modified": "2026-09-08T17:36:39+02:00",
     "published": "2026-09-08T17:36:39+02:00"
   },
   "content/auth/errors.md": {
     "published": "2026-09-17T11:53:00+02:00",
-    "modified": "2026-11-17T13:53:15.790Z"
+    "modified": "2026-11-28T13:02:35.398Z"
   },
   "content/auth/european-alternatives.mdx": {
     "published": "2026-10-17T19:03:21.619Z",
@@ -113,7 +117,7 @@
   },
   "content/auth/features.mdx": {
     "published": "2026-08-25T11:39:10+02:00",
-    "modified": "2026-11-17T13:53:15.790Z"
+    "modified": "2026-11-28T14:48:42.685Z"
   },
   "content/auth/get-started.md": {
     "published": "2026-03-31T11:42:44+02:00",
@@ -169,7 +173,7 @@
   },
   "content/auth/index.mdx": {
     "published": "2026-10-17T14:48:06.267Z",
-    "modified": "2026-11-16T19:04:39.963Z"
+    "modified": "2026-11-28T14:48:42.685Z"
   },
   "content/auth/integrations/shopify.md": {
     "modified": "2026-09-24T13:46:23+02:00",
@@ -177,7 +181,7 @@
   },
   "content/auth/integrations/wordpress.md": {
     "published": "2026-10-31T13:19:50.437Z",
-    "modified": "2026-10-31T13:37:25.041Z"
+    "modified": "2026-11-28T14:48:42.685Z"
   },
   "content/auth/jit-provisioning.mdx": {
     "modified": "2026-10-11T19:28:36+02:00",
@@ -313,7 +317,7 @@
   },
   "content/auth/roles-and-permissions.md": {
     "published": "2026-10-26T13:01:19.542Z",
-    "modified": "2026-10-31T12:56:13.191Z"
+    "modified": "2026-11-29T10:37:20.106Z"
   },
   "content/auth/saml-vs-oidc.mdx": {
     "modified": "2026-10-11T19:28:36+02:00",
@@ -495,9 +499,13 @@
     "modified": "2026-09-19T12:00:03+02:00",
     "published": "2026-09-19T12:00:03+02:00"
   },
+  "content/deploy/domains/cookies.md": {
+    "published": "2026-11-25T07:46:19.598Z",
+    "modified": "2026-11-25T07:46:19.598Z"
+  },
   "content/deploy/domains/custom-domain.md": {
     "published": "2026-03-31T11:42:44+02:00",
-    "modified": "2026-11-13T00:06:28.162Z"
+    "modified": "2026-11-25T07:46:19.598Z"
   },
   "content/deploy/domains/godaddy.md": {
     "modified": "2026-09-19T12:00:03+02:00",
@@ -512,8 +520,8 @@
     "published": "2026-03-31T11:42:44+02:00"
   },
   "content/deploy/environment.mdx": {
-    "modified": "2026-09-15T20:25:27+02:00",
-    "published": "2026-07-24T19:27:43+02:00"
+    "published": "2026-07-24T19:27:43+02:00",
+    "modified": "2026-11-28T11:11:30.972Z"
   },
   "content/deploy/errors.md": {
     "published": "2026-09-17T12:56:03+02:00",
@@ -545,7 +553,7 @@
   },
   "content/deploy/guides/guide-claude-code.md": {
     "published": "2026-11-05T10:44:37.253Z",
-    "modified": "2026-11-05T10:44:37.253Z"
+    "modified": "2026-11-21T16:00:16.896Z"
   },
   "content/deploy/guides/guide-codex.md": {
     "published": "2026-11-05T10:44:37.253Z",
@@ -575,9 +583,17 @@
     "published": "2026-08-11T12:09:26+02:00",
     "modified": "2026-11-06T09:39:53.106Z"
   },
+  "content/deploy/guides/guide-gitea.md": {
+    "published": "2026-11-28T20:26:50.379Z",
+    "modified": "2026-11-28T20:26:50.379Z"
+  },
   "content/deploy/guides/guide-github-app.md": {
     "published": "2026-09-03T12:10:51+02:00",
     "modified": "2026-10-19T06:55:32.936Z"
+  },
+  "content/deploy/guides/guide-home-assistant.md": {
+    "published": "2026-11-29T10:37:20.106Z",
+    "modified": "2026-11-29T10:37:20.106Z"
   },
   "content/deploy/guides/guide-llm-streaming.md": {
     "published": "2026-09-03T12:06:39+02:00",
@@ -607,6 +623,10 @@
     "published": "2026-08-24T22:47:21+02:00",
     "modified": "2026-11-02T10:25:50.009Z"
   },
+  "content/deploy/guides/guide-vaultwarden.md": {
+    "published": "2026-11-28T17:09:00.998Z",
+    "modified": "2026-11-28T17:09:00.998Z"
+  },
   "content/deploy/guides/guide-vite.md": {
     "published": "2026-09-08T10:38:28+02:00",
     "modified": "2026-10-29T07:57:41.727Z"
@@ -625,7 +645,7 @@
   },
   "content/deploy/guides/index.mdx": {
     "published": "2026-10-17T14:48:06.267Z",
-    "modified": "2026-11-05T10:44:37.253Z"
+    "modified": "2026-11-28T20:26:50.379Z"
   },
   "content/deploy/guides/migrate-from-netlify.mdx": {
     "published": "2026-06-27T13:49:17+02:00",
@@ -717,7 +737,7 @@
   },
   "content/platform/security-compliance.md": {
     "published": "2026-03-31T11:42:44+02:00",
-    "modified": "2026-11-07T19:55:44.901Z"
+    "modified": "2026-11-28T12:52:25.096Z"
   },
   "content/platform/sla.md": {
     "published": "2026-10-06T11:38:39+02:00",

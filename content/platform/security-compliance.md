@@ -5,7 +5,7 @@ description: How Faable Cloud protects your applications and data — European i
 
 # Security
 
-**Last updated:** 6 October 2026
+**Last updated:** 28 November 2026
 
 This page describes the security controls that are actually in place on the Faable platform. For GDPR, the DPA and the frameworks your procurement may ask about, see [Compliance](compliance.md). If something here is not precise enough for your procurement process, write to [support@faable.com](mailto:support@faable.com) and we will answer specifics.
 
@@ -32,11 +32,12 @@ Within the workload cluster:
 
 - Each application runs in its **own pod with its own identity, network configuration, and domains**.
 - Environment variables and secrets are **scoped to the app that owns them**; access through the API is bound to the same authorization as access to the app itself.
+- `faable.link` is on the **Public Suffix List**, so up-to-date browsers do not let one `<app>.faable.link` set cookies for another. See [Cookies on faable.link](../deploy/domains/cookies.md).
 - Production and staging environments run in **separate namespaces** with separate credentials.
 
 ## Traffic protection
 
-**TLS everywhere.** Every custom domain and every `*.faable.link` deployment gets a certificate automatically, issued and renewed by the platform. Traffic is served over HTTPS with modern cipher suites; plain HTTP is redirected.
+**TLS everywhere.** Every custom domain and every `*.faable.link` deployment gets a certificate automatically, issued and renewed by the platform. Traffic is served over HTTPS with modern cipher suites. Plain HTTP is not yet redirected for app hostnames: a request to `http://` on your `*.faable.link` host or on a custom domain linked to your app still reaches your app. A setting to redirect it to HTTPS on the same hostname, per app and per domain, is on the way. Until then, if your app must only be used over HTTPS, check `X-Forwarded-Proto` and redirect or reject the request in your app.
 
 **Managed request filtering at the edge.** Faable operates a managed [Web Application Firewall](../deploy/security-waf.md) in front of every application, on every plan. Rules are maintained by us as **rulesets** applied fleet-wide, so protection improves for all apps without you changing anything:
 
@@ -48,6 +49,40 @@ Within the workload cluster:
 | WordPress                           | WordPress sites on Faable       | XML-RPC, `wp-config.php` and its backups, debug logs, the installer, PHP in `uploads/`, user enumeration                            |
 
 Matching requests are rejected with `403` **at the edge, before they reach your application** — so they do not consume your compute, do not keep a scaled-to-zero app awake, and do not appear as load in your app. Each app can add its own rules by path, user-agent or query parameter from the CLI or the dashboard; see the [WAF documentation](../deploy/security-waf.md) for the rules, what was stopped, and what the firewall does not inspect. The firewall matches **path, `User-Agent` and query parameter name**: it does not read request bodies and is not a signature engine such as the OWASP Core Rule Set, so it does not detect SQL injection or cross-site scripting — input validation stays in your code.
+
+**Forwarded headers are set by the edge.** Faable's edge does not trust `X-Forwarded-*` headers sent by clients: on every public route it replaces `X-Forwarded-Proto` and `X-Forwarded-Host` with its own values before the request reaches your app. Read the original scheme and host from them, not from the socket: the connection your app sees always comes from an internal Faable proxy, whose address changes as the platform scales and is not a stable allowlist.
+
+### Verifying that a request came through the edge
+
+If your app needs to tell requests that crossed the Faable edge apart from any other connection (for example, before it trusts `X-Forwarded-Proto: https`), use the **edge secret** instead of checking proxy IP addresses:
+
+- Your app receives a per-app secret in the `FAABLE_PROXY_SECRET` environment variable.
+- The edge adds the same value to every request it forwards to your app, in the `X-Faable-Proxy-Secret` header, on your `*.faable.link` host and on your custom domains alike.
+- The edge **overwrites** any `X-Faable-Proxy-Secret` sent by the client, never returns it in a response, and does not record it in access logs.
+
+A request that carries the header with the right value came through the edge. A request without it, or with a different value, did not, and should be rejected:
+
+```js
+import { timingSafeEqual } from 'node:crypto'
+
+const expected = Buffer.from(process.env.FAABLE_PROXY_SECRET ?? '')
+
+export function fromFaableEdge(req) {
+  const got = Buffer.from(req.headers['x-faable-proxy-secret'] ?? '')
+  return (
+    expected.length > 0 &&
+    got.length === expected.length &&
+    timingSafeEqual(got, expected)
+  )
+}
+```
+
+Compare in constant time, as above, and never log the header or the variable.
+
+**Where the secret lives.** It is one secret per app, the same for every deployment of that app, on its `*.faable.link` host and on all its custom domains. Faable generates it for you: you never set it and it is never displayed. It is not stored with your [environment variables](../deploy/environment.md#platform-injected-variables): the dashboard's variables page lists `FAABLE_PROXY_SECRET` under the variables Faable provides, without its value, and if you set a variable with that name yourself it is ignored. If your app moves to another cluster, its secret stays the same. Your app reads it from the environment at runtime. It is **not available during the build**, so read it when a request arrives, not at build time. Locally the variable does not exist, so a check like the one above rejects every request: skip it in development.
+
+> [!NOTE]
+> The edge secret is off by default. Turn it on in your app's **Environment Variables** page, under **Edge secret**, or set `edge_secret: true` on the app through the API. Your app restarts once to receive the variable, and again if you turn it off. While it is off, `FAABLE_PROXY_SECRET` is not set and the header is not sent, so code that requires it should fail closed, as the example does.
 
 **Traffic visibility.** Every HTTP request to your apps is recorded with its host, status, and timing, which is what drives usage metering and lets us spot abusive traffic patterns per app.
 

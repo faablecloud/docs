@@ -11,7 +11,7 @@ Phone verification is available on **Hobby** and **Pro**. Each SMS it sends is b
 
 ## Phone numbers are stored in E.164
 
-Wherever a phone number reaches Faable Auth — `POST /user`, `POST /user/{id}`, phone verification — it is stored in E.164 (`+34636647460`) or the write is refused:
+Wherever a phone number reaches Faable Auth — `POST /user`, `POST /user/{id}`, the user's own `PATCH /me`, phone verification — it is stored in E.164 (`+34636647460`) or the write is refused:
 
 1. A number that already carries an international prefix is stored as it is.
 2. A number without one (`636647460`, how most people type it) is resolved with the account's **default country** — `default_country_iso`, set in the dashboard under _Settings_.
@@ -81,7 +81,9 @@ Content-Type: application/json
 
 It answers like `start`, with a **new** `state` — the previous one stops working. Use `GET /verify-phone/pending?state=…` to render the screen: it returns the masked destination, the seconds left, whether the number may still be changed, and the account's default country.
 
-Correcting the number needs no session, the `state` is the proof — so it is refused with **409** `phone_already_verified` once the person has a verified phone. From that point on, a `state` that leaked cannot move where the codes go.
+Correcting the number needs no session, the `state` is the proof — so it is refused with **409** `phone_already_verified` once the person has a verified phone: there is nothing to verify. From that point on, a `state` that leaked cannot move where the codes go.
+
+The user's own `PATCH /me` (`updateProfile({ phone })`) can't change a verified phone either: it answers **409** `phone_change_requires_verification`, which means the opposite — to change it, verify the new number by SMS with `start`. See [the two phone codes](errors.md#two-phone-codes-that-look-alike).
 
 ## Confirm the code
 
