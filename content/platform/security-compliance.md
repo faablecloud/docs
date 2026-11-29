@@ -56,8 +56,8 @@ Matching requests are rejected with `403` **at the edge, before they reach your 
 
 The edge can answer plain HTTP requests to your app with a permanent redirect to the same URL over HTTPS. The redirect keeps the hostname, the path and the query string:
 
-- `GET` and `HEAD` get a `301`.
-- Every other method gets a `308`, so clients repeat the request with the same method and body. A form posted over plain HTTP still arrives, over HTTPS.
+- `GET` gets a `301`.
+- Every other method, `HEAD` included, gets a `308`, so clients repeat the request with the same method and body. A form posted over plain HTTP still arrives, over HTTPS.
 
 **Per app.** Turn it on or off on your app's page, under **Redirect HTTP to HTTPS**, or set `https_redirect` on the app through the API. It applies to the app's `*.faable.link` host and to every custom domain that follows the app. New apps are created with it on. Apps created before the setting existed have it off until you turn it on, so their plain HTTP traffic doesn't change without notice.
 
