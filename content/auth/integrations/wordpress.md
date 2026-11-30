@@ -14,7 +14,7 @@ Your editors and administrators sign in with the same account they use in the re
 
 - **Sign in with Faable only.** Authorization code flow with PKCE (S256). Once the site is connected, password logins, password resets, registration, XML-RPC authentication and Application Passwords are turned off (except for the [local service users](#local-service-users-application-passwords) you list).
 - **Accounts without local passwords.** A user is created on their first login, with no usable local password.
-- **Roles from Faable Auth, re-synced on every login.** The user gets the WordPress role their Faable Auth role maps to. A user whose roles map to nothing gets no account, and an existing user who lost their role loses their WordPress role and sessions at their next login.
+- **Roles from Faable Auth, re-synced on every login and during the session.** The user gets the WordPress role their Faable Auth role maps to. A user whose roles map to nothing gets no account, and an existing user who loses their role loses their WordPress role and is signed out within minutes (plugin 1.5.0 or later).
 - **Linking by verified email.** A WordPress user that existed before the plugin is linked to the Faable Auth account with the same email, but only if Faable Auth reports that email as verified.
 - **Federated logout (optional).** Logging out of WordPress also ends the Faable Auth session.
 - **Headless front-ends.** The REST API accepts Faable Auth machine-to-machine (`client_credentials`) tokens instead of Basic Auth with an Application Password.
@@ -115,6 +115,15 @@ Role names are case-insensitive. You can map your own tenant roles, e.g. `staff 
 - A user with **no mapped role** is refused with a message asking them to get a role from a site administrator. If they already had a WordPress account, its role is removed and its sessions are ended.
 - If the roles cannot be read, the login is refused rather than guessed.
 
+**During the session.** The roles are read again every 15 minutes, on the next page the signed-in user opens (plugin 1.5.0 or later). A role changed in Faable Auth applies within that time without logging in again, and a user left without a mapped role loses their WordPress role and is signed out of every session. If Faable Auth cannot be reached, nobody is signed out: the check is tried again a minute later.
+
+| Setting                            | Default            | What it does                                                                                                           |
+| ---------------------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `FAABLE_AUTH_ROLE_RECHECK_MINUTES` | `15`               | How often the roles of a signed-in user are read again. `0` turns the re-check off: roles are then read only at login. |
+| `FAABLE_AUTH_SESSION_HOURS`        | WordPress's (48 h) | How long a sign-in with Faable lasts.                                                                                  |
+
+Set them as environment variables (on Faable Deploy, in the app's variables) or as constants in `wp-config.php`.
+
 **Where the roles are read from.** If you set an API audience whose API includes roles in ID tokens, they come in the ID token's `roles` claim. Otherwise the plugin reads them from your tenant's Management API (`GET /user/:id/roles`) with a `client_credentials` token of the site's own client, limited to `read:rolemembers` and cached for its lifetime (about one token a day). For that, the site's client needs the Management API scope `read:rolemembers` (see [Client Credentials](../oauth-flows/client-credentials.mdx)).
 
 ## Existing WordPress users
@@ -206,6 +215,6 @@ prints a URL that logs in as that user (ID, login or email) once, within 10 minu
 
 ## Developers
 
-Filters: `faable_auth_wp_role`, `faable_auth_authorize_params`, `faable_auth_rest_user_id`. Actions: `faable_auth_user_created`, `faable_auth_user_synced`, `faable_auth_login_failed`, `faable_auth_login_link_used`.
+Filters: `faable_auth_wp_role`, `faable_auth_authorize_params`, `faable_auth_rest_user_id`. Actions: `faable_auth_user_created`, `faable_auth_user_synced`, `faable_auth_role_changed`, `faable_auth_role_revoked`, `faable_auth_login_failed`, `faable_auth_login_link_used`, `faable_auth_backchannel_logout`.
 
 Further reading: [Authorization Code Flow](../oauth-flows/authorization-code.md) · [Client Credentials](../oauth-flows/client-credentials.mdx) · [Roles and Permissions](../roles-and-permissions.md) · [Clients](../clients.md) · [Logs](../logs.md).
