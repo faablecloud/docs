@@ -1,4 +1,5 @@
 import posthog from 'posthog-js'
+import { isKnownCrawler } from './known-crawlers'
 import { startReadTracking } from './read-tracking'
 
 // Only run analytics on the production host. This keeps localhost and the
@@ -6,7 +7,7 @@ import { startReadTracking } from './read-tracking'
 const host = typeof window !== 'undefined' ? window.location.hostname : ''
 const isProductionHost = host === 'faable.com' || host === 'www.faable.com'
 
-if (isProductionHost) {
+if (isProductionHost && !isKnownCrawler()) {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN, {
     // The app is mounted under basePath "/docs", so the ingest rewrite lives at
     // /docs/ingest — a bare "/ingest" resolves against the domain root, which is

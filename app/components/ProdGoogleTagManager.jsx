@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { GoogleTagManager } from '@next/third-parties/google'
+import { isKnownCrawler } from '../../known-crawlers'
 
 // Loads the same GTM container as the landing (cookie banner, GA4
 // G-LF4NC4LKWN with Consent Mode, and the Google Ads tag) only on the
@@ -12,7 +13,10 @@ export function ProdGoogleTagManager({ gtmId }) {
 
   useEffect(() => {
     const host = window.location.hostname
-    if (host === 'faable.com' || host === 'www.faable.com') {
+    if (
+      (host === 'faable.com' || host === 'www.faable.com') &&
+      !isKnownCrawler()
+    ) {
       // Intentional client-only gate: the production host is only knowable in
       // the browser, so we flip state after mount (server render must stay null
       // to match hydration). This is the correct pattern here, not a cascade.
