@@ -59,7 +59,7 @@ The edge can answer plain HTTP requests to your app with a permanent redirect to
 - `GET` gets a `301`.
 - Every other method, `HEAD` included, gets a `308`, so clients repeat the request with the same method and body. A form posted over plain HTTP still arrives, over HTTPS.
 
-**Per app.** Turn it on or off on your app's page, under **Redirect HTTP to HTTPS**, or set `https_redirect` on the app through the API. It applies to the app's `*.faable.link` host and to every custom domain that follows the app. New apps are created with it on. Apps created before the setting existed have it off until you turn it on, so their plain HTTP traffic doesn't change without notice.
+**Per app.** Turn it on or off on your app's **Options** tab, under **Redirect HTTP to HTTPS**, or set `https_redirect` on the app through the API. It applies to the app's `*.faable.link` host and to every custom domain that follows the app. New apps are created with it on. Apps created before the setting existed have it off until you turn it on, so their plain HTTP traffic doesn't change without notice.
 
 **Per domain.** Each custom domain can follow the app or override it, under **Redirect HTTP to HTTPS** on the domain's page:
 
@@ -107,7 +107,7 @@ Compare in constant time, as above, and never log the header or the variable.
 **Where the secret lives.** It is one secret per app, the same for every deployment of that app, on its `*.faable.link` host and on all its custom domains. Faable generates it for you: you never set it and it is never displayed. It is not stored with your [environment variables](../deploy/environment.md#platform-injected-variables): the dashboard's variables page lists `FAABLE_PROXY_SECRET` under the variables Faable provides, without its value, and if you set a variable with that name yourself it is ignored. If your app moves to another cluster, its secret stays the same. Your app reads it from the environment at runtime. It is **not available during the build**, so read it when a request arrives, not at build time. Locally the variable does not exist, so a check like the one above rejects every request: skip it in development.
 
 > [!NOTE]
-> The edge secret is off by default. Turn it on in your app's **Environment Variables** page, under **Edge secret**, or set `edge_secret: true` on the app through the API. Your app restarts once to receive the variable, and again if you turn it off. While it is off, `FAABLE_PROXY_SECRET` is not set and the header is not sent, so code that requires it should fail closed, as the example does.
+> The edge secret is off by default. Turn it on in your app's **Options** tab, under **Edge secret**, or set `edge_secret: true` on the app through the API. Your app restarts once to receive the variable, and again if you turn it off. While it is off, `FAABLE_PROXY_SECRET` is not set and the header is not sent, so code that requires it should fail closed, as the example does.
 
 **Traffic visibility.** Every HTTP request to your apps is recorded with its host, status, and timing, which is what drives usage metering and lets us spot abusive traffic patterns per app.
 

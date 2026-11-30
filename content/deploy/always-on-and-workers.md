@@ -10,7 +10,7 @@ An app on Faable Deploy sleeps when no HTTP request has reached it for a while �
 - an app that must answer **instantly, every time**, even the first request after a quiet night: use **[Always on](#always-on)**;
 - a process that **receives no HTTP at all** — a queue consumer, a Discord or Telegram bot on a persistent connection, a poller, an in-process scheduler: run it as a **[worker](#workers)**.
 
-Both are available on the **Hobby and Pro** plans, from the **Runs as** row of the app page.
+Both are available on the **Hobby and Pro** plans: Always on from the app's **Options** tab, workers from the **Runs as** row of its **Details** tab.
 
 ## Always on
 
@@ -18,10 +18,10 @@ An always-on app keeps one instance running with or without traffic: it never sl
 
 To turn it on:
 
-1. Open your app in the [dashboard](https://dashboard.faable.com). On the **Details** tab, find the **Runs as** row.
+1. Open your app in the [dashboard](https://dashboard.faable.com) and go to the **Options** tab.
 2. Switch on **Always on**.
 
-The line under the row changes from _"Sleeps after 2 hours without requests"_ to _"Never sleeps"_. Switch it off to let the app sleep when idle again.
+On the **Details** tab, the line under the **Runs as** row changes from _"Sleeps after 2 hours without requests"_ to _"Always on: never sleeps"_. Switch it off to let the app sleep when idle again.
 
 ### Webhooks don't need it
 
@@ -66,7 +66,7 @@ At **3× the included hours** in a month, no more apps can be switched to always
 
 ## On the Free plan
 
-Always on and Worker show in the **Runs as** row, switched off, with a link to the plan page. If a project goes back to Free, its always-on apps sleep again when idle and its workers are **paused** — nothing is deleted — and they run again by themselves when the project is on a paid plan.
+Always on (on the **Options** tab) and Worker (in the **Runs as** row) show switched off, with a link to the plan page. If a project goes back to Free, its always-on apps sleep again when idle and its workers are **paused** — nothing is deleted — and they run again by themselves when the project is on a paid plan.
 
 ## Related
 
