@@ -21,7 +21,7 @@ cannot stop protected content from being rendered for an anonymous request.
 - **`id_token` verified against the tenant JWKS** on login, so `session.user`
   is what the tenant signed.
 - **`getSession()` / `getAccessToken()`** in Server Components, Route Handlers,
-  Server Actions and middleware — with the access token refreshed on the server
+  Server Actions and the proxy — with the access token refreshed on the server
   when it expires.
 - An **OIDC Back-Channel Logout receiver**: a sign-out in another app of the
   same SSO session ends this one on the server, browser or not.
@@ -30,14 +30,20 @@ cannot stop protected content from being rendered for an anonymous request.
 > That guide verifies a `Bearer` access token your **API** receives. This guide
 > is for a Next.js **app** that logs users in and calls APIs on their behalf.
 
+The server client works with Web `Request`/`Response`, so it is not tied to
+Next.js: the Astro, React Router and Remix examples use the same
+`createFaableAuth()`.
+
+Complete runnable example: [`nextjs-server-side`](https://github.com/faablecloud/faableauth-examples/tree/main/nextjs-server-side)
+
 ## Prerequisites
 
 1. A [Client](../clients.md) for your app. Register:
    - **Allowed callback URLs**: `https://app.example.com/auth/callback`
      (and `http://localhost:3000/auth/callback` for development).
-   - **Logout URLs**: `https://app.example.com/` — where users land after logout.
+   - **Allowed Logout URLs**: `https://app.example.com/` — where users land after logout.
    - **Back-channel logout URI**: `https://app.example.com/auth/backchannel-logout`.
-2. Node 20+ or the Edge runtime, Next.js 13+.
+2. Next.js 16 on Node.js 20.9 or later.
 
 ```bash
 npm install @faable/auth-js
@@ -51,10 +57,11 @@ FAABLE_AUTH_CLIENT_ID=<client_id>
 FAABLE_AUTH_CLIENT_SECRET=<client_secret>   # confidential clients only
 FAABLE_AUTH_SECRET=<at least 32 random characters>   # encrypts the session cookie
 FAABLE_AUTH_BASE_URL=https://app.example.com
+FAABLE_AUTH_AUDIENCE=https://api.example.com   # optional: your API identifier
 ```
 
 `openssl rand -base64 32` makes a good `FAABLE_AUTH_SECRET`. Rotating it signs
-every user out.
+every user out. None of these are `NEXT_PUBLIC_`: they stay on the server.
 
 ## Set up
 
@@ -62,25 +69,36 @@ every user out.
 // lib/faable-auth.ts
 import { createFaableAuth } from '@faable/auth-js/nextjs'
 
-// Reads FAABLE_AUTH_* from the environment; pass an object to override.
-export const faableAuth = createFaableAuth()
+// Reads FAABLE_AUTH_DOMAIN, FAABLE_AUTH_CLIENT_ID, FAABLE_AUTH_CLIENT_SECRET,
+// FAABLE_AUTH_SECRET and FAABLE_AUTH_BASE_URL from the environment.
+export const faableAuth = createFaableAuth({
+  // Optional: bind the access token to your API so it accepts it.
+  authorizationParams: {
+    audience: process.env.FAABLE_AUTH_AUDIENCE || undefined
+  }
+})
 ```
+
+`createFaableAuth()` checks its configuration when the module loads, so the
+variables must also be set when you run `next build`, not only at runtime.
 
 ```ts
 // app/auth/[...faable]/route.ts
 import { faableAuth } from '@/lib/faable-auth'
 
+// Mounts GET /auth/login, GET /auth/callback, GET /auth/logout
+// and POST /auth/backchannel-logout.
 export const { GET, POST } = faableAuth.handlers
 ```
 
 That mounts:
 
-| Route                          | What it does                                                                                                                                                    |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /auth/login`              | Starts the login. `?returnTo=/dashboard` is where the user lands afterwards (paths of this app only). Forwards `connection`, `prompt`, `login_hint`, `screen_hint`, `audience`, `scope`, `acr_values`, `login_methods` to `/authorize`. |
-| `GET /auth/callback`           | Exchanges the code, verifies the `id_token`, sets the session cookie, redirects to `returnTo`.                                                                  |
-| `GET /auth/logout`             | Clears the cookie and sends the browser through the tenant's `/logout` (with `id_token_hint`), so the SSO session ends and every other app is told. `?returnTo=/bye` must be a registered logout URL. |
-| `POST /auth/backchannel-logout`| Receives the tenant's `logout_token`, verifies it, and ends the session it names.                                                                               |
+| Route                           | What it does                                                                                                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /auth/login`               | Starts the login. `?returnTo=/dashboard` is where the user lands afterwards (paths of this app only). Forwards `connection`, `prompt`, `login_hint`, `screen_hint`, `audience`, `scope`, `acr_values`, `login_methods` to `/authorize`. |
+| `GET /auth/callback`            | Exchanges the code, verifies the `id_token`, sets the session cookie, redirects to `returnTo`.                                                                                                                                          |
+| `GET /auth/logout`              | Clears the cookie and sends the browser through the tenant's `/logout` (with `id_token_hint`), so the SSO session ends and every other app is told. `?returnTo=/bye` must be a registered logout URL.                                   |
+| `POST /auth/backchannel-logout` | Receives the tenant's `logout_token`, verifies it, and ends the session it names.                                                                                                                                                       |
 
 Link to them from your UI: `<a href="/auth/login?returnTo=/dashboard">Sign in</a>`
 and `<a href="/auth/logout">Sign out</a>`.
@@ -89,19 +107,36 @@ and `<a href="/auth/logout">Sign out</a>`.
 
 ```tsx
 // app/dashboard/page.tsx — Server Component
-import { faableAuth } from '@/lib/faable-auth'
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
+import { faableAuth } from '@/lib/faable-auth'
 
-export default async function DashboardPage() {
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<p>Loading…</p>}>
+      <Dashboard />
+    </Suspense>
+  )
+}
+
+async function Dashboard() {
+  // proxy.ts already sends anonymous visitors to the login; checking here too
+  // keeps the page safe if the proxy matcher ever changes.
   const session = await faableAuth.getSession()
   if (!session) redirect('/auth/login?returnTo=/dashboard')
-  return <h1>Welcome, {session.user.email}</h1>
+
+  return <pre>{JSON.stringify(session.user, null, 2)}</pre>
 }
 ```
 
+`getSession()` reads the request's cookies, so the component that calls it must
+render inside a `<Suspense>` boundary when Cache Components are on
+(`cacheComponents: true`, the `create-next-app` default in Next.js 16).
+Without them you can call it directly in the page.
+
 `session.user` is the verified `id_token` — `sub`, `email`, `name`, `picture`
 and any custom claim the tenant adds. `getSession()` reads the cookie from
-`next/headers` when called with no argument; pass a `Request` (middleware,
+`next/headers` when called with no argument; pass a `Request` (the proxy,
 Route Handlers) or a cookie jar (`req.cookies`) to read it from there.
 
 ## Call an API on the user's behalf
@@ -122,7 +157,7 @@ export async function GET() {
 
 `getAccessToken()` refreshes the token with the stored refresh token when it is
 about to expire and writes the new session back to the cookie where Next.js
-allows it (Route Handlers, Server Actions, middleware). In a Server Component —
+allows it (Route Handlers, Server Actions, the proxy). In a Server Component —
 which cannot set cookies — the refreshed token is still returned for that
 render; the cookie is updated the next time a handler runs. When the refresh
 is refused (`invalid_grant`: the session was revoked elsewhere) the result is
@@ -131,22 +166,29 @@ is refused (`invalid_grant`: the session was revoked elsewhere) the result is
 Request an `audience` for a specific API with
 `createFaableAuth({ authorizationParams: { audience: 'https://api.example.com' } })`.
 
-## Gate routes in `middleware.ts`
+## Gate routes in `proxy.ts`
 
 ```ts
-// middleware.ts
-import { faableAuth } from '@/lib/faable-auth'
+// proxy.ts
 import type { NextRequest } from 'next/server'
+import { faableAuth } from '@/lib/faable-auth'
 
-export const middleware = (req: NextRequest) =>
+// Next.js 16 calls this file `proxy.ts` (it was `middleware.ts` before).
+export const proxy = (req: NextRequest) =>
   faableAuth.middleware(req, {
-    protect: req => req.nextUrl.pathname.startsWith('/dashboard')
+    protect: req => new URL(req.url).pathname.startsWith('/dashboard')
   })
 
-export const config = { matcher: ['/((?!_next|favicon.ico).*)'] }
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)']
+}
 ```
 
-The middleware keeps the session fresh on every request and sends anonymous
+`protect` receives a plain `Request`, so read the path with
+`new URL(req.url).pathname`. On Next.js 15 or earlier the file is
+`middleware.ts` and the export is `middleware`.
+
+The proxy keeps the session fresh on every request and sends anonymous
 visitors of the protected paths to `/auth/login` with `returnTo` set. Everything
 else passes through.
 
@@ -160,18 +202,19 @@ ended. From then on `getSession()` returns `null` even though the browser still
 sends the cookie, and the next page load lands on your login.
 
 The record lives in a `SessionStore`. The default keeps it in the memory of the
-Node process, which is correct for one instance. With several instances — or on
-the Edge — pass a shared one:
+Node process, which is correct for one instance. With several instances, pass a
+shared one:
 
 ```ts
-import { createFaableAuth, type SessionStore } from '@faable/auth-js/nextjs'
 import { redis } from '@/lib/redis'
+import { type SessionStore, createFaableAuth } from '@faable/auth-js/nextjs'
 
 const sessionStore: SessionStore = {
   async revoke({ sid, sub, iat, exp }) {
     const ttl = Math.max(exp - Math.floor(Date.now() / 1000), 60)
     if (sid) await redis.set(`revoked:sid:${sid}`, '1', { EX: ttl })
-    else if (sub) await redis.set(`revoked:sub:${sub}`, String(iat), { EX: ttl })
+    else if (sub)
+      await redis.set(`revoked:sub:${sub}`, String(iat), { EX: ttl })
   },
   async isRevoked({ sid, sub, iat }) {
     if (sid && (await redis.exists(`revoked:sid:${sid}`))) return true
@@ -190,12 +233,33 @@ token contains and how the tenant delivers it.
 
 ```ts
 createFaableAuth({
-  domain, clientId, clientSecret, secret, baseUrl,   // or FAABLE_AUTH_*
-  routes: { login: '/auth/login', callback: '/auth/callback', logout: '/auth/logout', backchannelLogout: '/auth/backchannel-logout' },
-  cookie: { name: 'faable_session', sameSite: 'lax', secure: true, maxAge: 7 * 24 * 3600, domain: undefined },
-  authorizationParams: { scope: 'openid profile email', audience: undefined, connection: undefined },
+  domain,
+  clientId,
+  clientSecret,
+  secret,
+  baseUrl, // or FAABLE_AUTH_*
+  routes: {
+    login: '/auth/login',
+    callback: '/auth/callback',
+    logout: '/auth/logout',
+    backchannelLogout: '/auth/backchannel-logout'
+  },
+  cookie: {
+    name: 'faable_session',
+    sameSite: 'lax',
+    secure: true,
+    maxAge: 7 * 24 * 3600,
+    domain: undefined
+  },
+  authorizationParams: {
+    scope: 'openid profile email',
+    audience: undefined,
+    connection: undefined
+  },
   sessionStore,
-  onLogin: async ({ session, returnTo, request }) => { /* return a Response to take over the redirect */ }
+  onLogin: async ({ session, returnTo, request }) => {
+    /* return a Response to take over the redirect */
+  }
 })
 ```
 
@@ -239,10 +303,13 @@ Check that `FAABLE_AUTH_BASE_URL` matches the origin the browser used (cookies
 are per host), that the callback URL is registered exactly, and that the
 `secret` is the same in every instance of the app.
 
-### Can I use this in Edge middleware?
+### Can I use this on the Edge runtime?
 
-Yes. The helper uses only Web APIs (`fetch`, Web Crypto) through `jose`. Use a
-shared `SessionStore` there: the in-memory default is per isolate.
+In Next.js 16, `proxy.ts` always runs on the Node.js runtime, so there is no
+Edge proxy to configure. The helper itself uses only Web APIs (`fetch`, Web
+Crypto) through `jose`, so it also runs in Edge Route Handlers or on older
+Next.js versions' Edge middleware. Use a shared `SessionStore` there: the
+in-memory default is per isolate.
 
 ## Related
 

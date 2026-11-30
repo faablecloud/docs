@@ -135,17 +135,16 @@ app.get('/.well-known/oauth-protected-resource', (_req, res) =>
   res.json(protectedResourceMetadata)
 )
 
-function challenge(res, status, error, scope = 'tools:read') {
-  res.set(
-    'WWW-Authenticate',
-    `Bearer resource_metadata="${METADATA_URL}", scope="${scope}"` +
-      (error ? `, error="${error}"` : '')
-  )
-  return res.status(status).json({ error: error ?? 'unauthorized' })
+function challenge(res, status, error, scope) {
+  const params = [`error="${error}"`]
+  if (scope) params.push(`scope="${scope}"`)
+  params.push(`resource_metadata="${METADATA_URL}"`)
+  res.set('WWW-Authenticate', `Bearer ${params.join(', ')}`)
+  return res.status(status).json({ error })
 }
 ```
 
-Ask for the **least** you need in `scope` — usually read-only. Tools that write ask for more when they're called (step 5).
+A `401` answers `error="invalid_token"` and no `scope`, so the client requests the `scopes_supported` from your metadata: list there only what a client needs to get started — usually read-only. Tools that need more ask for it when they're called (step 5). This is the challenge the MCP TypeScript SDK's `requireBearerAuth` middleware sends too; it adds `scope` only when you pass it `requiredScopes`. The [`mcp-server`](https://github.com/faablecloud/faableauth-examples/tree/main/mcp-server) example uses that middleware with the `jose` check from step 4.
 
 ## 4. Accept only tokens issued for your server
 
@@ -157,20 +156,21 @@ import { createRemoteJWKSet, jwtVerify } from 'jose'
 const JWKS = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks.json`))
 
 async function requireToken(req, res, next) {
-  const token = req.headers.authorization?.match(/^Bearer (.+)$/i)?.[1]
-  if (!token) return challenge(res, 401)
+  const token = req.headers.authorization?.match(/^Bearer\s+(\S+)$/i)?.[1]
+  if (!token) return challenge(res, 401, 'invalid_token')
   try {
     const { payload } = await jwtVerify(token, JWKS, {
       issuer: ISSUER,
       audience: RESOURCE,
       algorithms: ['RS256']
     })
+    // A permission can arrive in `scope` or in `permissions`. Both are
+    // space-separated strings: split them, never substring-match.
+    const granted = `${payload.scope ?? ''} ${payload.permissions ?? ''}`
     req.auth = {
       userId: payload.sub,
       clientId: payload.client_id,
-      permissions: String(payload.permissions ?? '')
-        .split(' ')
-        .filter(Boolean)
+      scopes: [...new Set(granted.split(/\s+/).filter(Boolean))]
     }
     next()
   } catch {
@@ -193,25 +193,27 @@ RESOURCE = "https://mcp.example.com/mcp"
 METADATA_URL = "https://mcp.example.com/.well-known/oauth-protected-resource/mcp"
 jwks = jwt.PyJWKClient(f"{ISSUER}/.well-known/jwks.json")
 
-def challenge(status: int, error: str | None = None, scope: str = "tools:read"):
-    header = f'Bearer resource_metadata="{METADATA_URL}", scope="{scope}"'
-    if error:
-        header += f', error="{error}"'
-    return JSONResponse({"error": error or "unauthorized"}, status, {"WWW-Authenticate": header})
+def challenge(status: int, error: str, scope: str | None = None):
+    params = [f'error="{error}"']
+    if scope:
+        params.append(f'scope="{scope}"')
+    params.append(f'resource_metadata="{METADATA_URL}"')
+    return JSONResponse({"error": error}, status, {"WWW-Authenticate": "Bearer " + ", ".join(params)})
 
 async def require_token(request, call_next):
     if not request.url.path.startswith("/mcp"):
         return await call_next(request)
     auth = request.headers.get("authorization", "")
     if not auth.lower().startswith("bearer "):
-        return challenge(401)
+        return challenge(401, "invalid_token")
     token = auth[7:]
     try:
         key = jwks.get_signing_key_from_jwt(token)
         claims = jwt.decode(token, key.key, algorithms=["RS256"], issuer=ISSUER, audience=RESOURCE)
     except jwt.PyJWTError:
         return challenge(401, "invalid_token")
-    request.state.permissions = set((claims.get("permissions") or "").split())
+    # `scope` and `permissions` are space-separated strings: split, never substring-match
+    request.state.scopes = set(f"{claims.get('scope', '')} {claims.get('permissions', '')}".split())
     request.state.user_id = claims["sub"]
     return await call_next(request)
 ```
@@ -230,18 +232,13 @@ const TOOL_PERMISSION = {
 }
 
 function canCall(req, tool) {
-  return req.auth.permissions.includes(TOOL_PERMISSION[tool])
+  return req.auth.scopes.includes(TOOL_PERMISSION[tool])
 }
 
 // In your tools/list handler: return only tools where canCall(req, name) is true.
 // In your tools/call handler, before running the tool:
 if (!canCall(req, toolName)) {
-  return challenge(
-    res,
-    403,
-    'insufficient_scope',
-    `tools:read ${TOOL_PERMISSION[toolName]}`
-  )
+  return challenge(res, 403, 'insufficient_scope', TOOL_PERMISSION[toolName])
 }
 ```
 
@@ -308,6 +305,7 @@ Nothing extra. Connecting MCP clients uses the same users, logins and tokens as 
 
 ## Related
 
+- Complete runnable example: [`mcp-server`](https://github.com/faablecloud/faableauth-examples/tree/main/mcp-server)
 - [APIs](../apis.md) · [Clients](../clients.md) · [Validate Access Tokens](../validate-access-tokens.mdx)
 - [Authorization Code flow with PKCE](../oauth-flows/authorization-code.mdx)
 - [Hosted Login UI](../hosted-login.mdx) · [Login Experience](../login-experience.md)

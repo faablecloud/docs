@@ -17,6 +17,8 @@ Verification is **fully local**. Your API checks the RS256 signature against you
 
 > **This guide protects an API, it does not log users in.** Faable has no Python login SDK. The browser side of the flow belongs in your frontend ([React](react.md), [Next.js](nextjs.md), [Vue](vue.md)…) or in a machine client using [Client Credentials](../oauth-flows/client-credentials.md). FastAPI's job is to validate whatever token they send.
 
+Complete runnable example: [`fastapi`](https://github.com/faablecloud/faableauth-examples/tree/main/fastapi)
+
 ---
 
 ## ✅ Prerequisites
@@ -27,7 +29,7 @@ In the [Faable Dashboard](https://dashboard.faable.com):
 2. Optionally declare a **permission catalog** (`read:orders`, `write:orders`…) and set the token dialect to `access_token_authz` so tokens carry a `permissions` claim.
 3. Note your **auth domain** — <TennantDomain domainOnly />, or your [custom domain](../custom-domain.md).
 
-Install the dependencies:
+You need **Python 3.11 or later** (current FastAPI releases dropped 3.10). Install the dependencies:
 
 ```bash
 pip install "fastapi[standard]" "pyjwt[crypto]"
@@ -191,14 +193,21 @@ Expected: `200` with the token, `401 missing_token` without it, `403 insufficien
 FastAPI's interactive docs can drive the real login flow, so you can exercise protected endpoints from the browser with a **user** token instead of pasting one by hand:
 
 ```python
+# auth.py
 from fastapi.security import OAuth2AuthorizationCodeBearer
 
+# Reads `Authorization: Bearer <token>` and wires the Authorize button in /docs to the
+# tenant's login. auto_error=False so a missing token gets our own 401.
 oauth2 = OAuth2AuthorizationCodeBearer(
     authorizationUrl=f"{ISSUER}/authorize",
     tokenUrl=f"{ISSUER}/oauth/token",
     scopes={"read:orders": "Read orders", "write:orders": "Create orders"},
+    auto_error=False,
 )
+```
 
+```python
+# main.py
 app = FastAPI(
     swagger_ui_init_oauth={
         "clientId": "YOUR_SPA_CLIENT_ID",
@@ -209,7 +218,34 @@ app = FastAPI(
 )
 ```
 
-Use `oauth2` in place of `HTTPBearer` in `verify_token` if you want the padlock wired to this scheme. Two things must line up in the dashboard, or the browser round-trip fails:
+To wire the padlock to this scheme, use `oauth2` in place of `bearer` in `verify_token`. Unlike `HTTPBearer`, it hands you the token itself as a `str` (or `None`), not a credentials object, so the parameter and the two `creds.credentials` lookups change:
+
+```python
+def verify_token(token: Annotated[str | None, Depends(oauth2)]) -> dict:
+    if not token:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            detail="missing_token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    try:
+        signing_key = jwks_client.get_signing_key_from_jwt(token)
+        return jwt.decode(
+            token,
+            signing_key.key,
+            algorithms=["RS256"],
+            audience=AUDIENCE,
+            issuer=ISSUER,
+        )
+    except jwt.PyJWTError as exc:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            detail="invalid_token",
+            headers={"WWW-Authenticate": 'Bearer error="invalid_token"'},
+        ) from exc
+```
+
+Keep `auto_error=False`: with the default, FastAPI answers a missing token with its own `401 Not authenticated` before `verify_token` runs. Two things must line up in the dashboard, or the browser round-trip fails:
 
 - **Allowed Callback URLs** must include `http://localhost:8000/docs/oauth2-redirect`.
 - **Allowed Web Origins** must include `http://localhost:8000`, since Swagger UI performs the PKCE token exchange with a cross-origin `fetch`.

@@ -1,19 +1,21 @@
 ---
 schema: faq
 title: Nuxt Authentication — Add OAuth PKCE Login (Vue SSR)
-description: Add OAuth 2.0 login with PKCE to a Nuxt 3 app using @faable/auth-js. A client-only plugin plus a useState-backed useAuth() composable for sign in, session, calling your API, and sign out — no framework helper required.
+description: Add OAuth 2.0 login with PKCE to a Nuxt 4 app using @faable/auth-js. A client-only plugin plus a useState-backed useAuth() composable for sign in, session, calling your API, and sign out — no framework helper required.
 rank: high
 ---
 
 # Nuxt Quickstart 💚
 
-Add a complete login experience to a **Nuxt 3** app. `@faable/auth-js` drives the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md), stores the session, refreshes tokens, and syncs across tabs.
+Add a complete login experience to a **Nuxt 4** app. `@faable/auth-js` drives the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md), stores the session, refreshes tokens, and syncs across tabs.
 
-The one thing to get right in Nuxt: the SDK is **client-only**. It uses `window`, `localStorage`, and PKCE, so it can't run during server-side rendering. You create it in a **client plugin** (`plugins/faable.client.ts` — the `.client` suffix makes Nuxt run it only in the browser) and expose the session through a `useState`-backed composable so it survives hydration.
+The one thing to get right in Nuxt: the SDK is **client-only**. It uses `window`, `localStorage`, and PKCE, so it can't run during server-side rendering. You create it in a **client plugin** (`app/plugins/faable.client.ts` — the `.client` suffix makes Nuxt run it only in the browser) and expose the session through a `useState`-backed composable so it survives hydration.
 
 This is still the framework-agnostic core pattern — **`createClient` + `onAuthStateChange` + `getSession`** — wired into Nuxt's SSR-safe state. The [Vue](vue.md), [JavaScript](javascript.md), [SvelteKit](sveltekit.md), and [Angular](angular.md) quickstarts are the same three calls in each framework.
 
 You need one package: **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** — Nuxt uses the core client directly, no framework helper required.
+
+Complete runnable example: [`nuxt`](https://github.com/faablecloud/faableauth-examples/tree/main/nuxt)
 
 ---
 
@@ -27,29 +29,74 @@ In the [Faable Dashboard](https://dashboard.faable.com), create a **Client** for
 
 Note your **auth domain** (`your-domain.auth.faable.link`) and **Client ID**. Browser apps are public clients — no client secret is involved.
 
+You also need **Node.js 22.22+ or 24.15+**, the versions Nuxt 4 supports.
+
 ---
 
 ## 🛠️ Step 1: Create the App and Install
 
 ```bash
-npm create nuxt@latest my-app   # or: npx nuxi init my-app
+npm create nuxt@latest my-app
 cd my-app
 npm install @faable/auth-js
 ```
 
-## Step 2: Create the Client in a Client Plugin
+Nuxt 4 keeps your source in `app/`: plugins, composables and pages below all live under it.
 
-The SDK touches `window` and PKCE storage, so it must never run on the server. A plugin named `*.client.ts` runs **only in the browser** — exactly where you want it. Create the client there and provide it to the rest of the app via `nuxtApp.provide`.
+Put your tenant in public runtime config, so one build works for any tenant. Each key is set at runtime by the matching `NUXT_PUBLIC_*` environment variable (Nuxt reads `.env` in `nuxt dev`; in production, set the variables in the environment):
 
 ```ts
-// plugins/faable.client.ts
-import { createClient } from '@faable/auth-js'
+// nuxt.config.ts
+export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      faableAuthDomain: '', // NUXT_PUBLIC_FAABLE_AUTH_DOMAIN
+      faableAuthClientId: '', // NUXT_PUBLIC_FAABLE_AUTH_CLIENT_ID
+      faableAuthAudience: '', // NUXT_PUBLIC_FAABLE_AUTH_AUDIENCE (optional)
+      apiUrl: 'http://localhost:8000' // NUXT_PUBLIC_API_URL (optional)
+    }
+  }
+})
+```
+
+```bash
+# .env
+NUXT_PUBLIC_FAABLE_AUTH_DOMAIN=your-domain.auth.faable.link
+NUXT_PUBLIC_FAABLE_AUTH_CLIENT_ID=YOUR_CLIENT_ID
+```
+
+## Step 2: Create the Client in a Client Plugin
+
+The SDK touches `window` and PKCE storage, so it must never run on the server. A plugin named `*.client.ts` runs **only in the browser** — exactly where you want it. Create the client there, subscribe to auth changes **once**, and provide the client to the rest of the app via `nuxtApp.provide`.
+
+```ts
+// app/plugins/faable.client.ts
+import { type Session, createClient } from '@faable/auth-js'
 
 export default defineNuxtPlugin(() => {
+  const config = useRuntimeConfig().public
+
   const auth = createClient({
-    domain: 'your-domain.auth.faable.link',
-    clientId: 'YOUR_CLIENT_ID',
-    redirectUri: window.location.origin + '/callback'
+    domain: config.faableAuthDomain,
+    clientId: config.faableAuthClientId,
+    redirectUri: window.location.origin + '/callback',
+    // Optional: bind the access token to your API.
+    audience: config.faableAuthAudience || undefined
+  })
+
+  // Shared, SSR-safe state read by useAuth(). Subscribed once, here, for the
+  // app's lifetime: login, token refresh, logout and changes in other tabs.
+  const session = useState<Session | null>('faable-session', () => null)
+  const ready = useState('faable-ready', () => false)
+
+  auth.onAuthStateChange((_event, next) => {
+    session.value = next
+  })
+
+  // Seed the initial value once (also auto-refreshes an expired session).
+  auth.getSession().then(({ data }) => {
+    session.value = data.session
+    ready.value = true
   })
 
   return {
@@ -60,57 +107,63 @@ export default defineNuxtPlugin(() => {
 
 `provide: { auth }` exposes the client as `useNuxtApp().$auth` everywhere in the app. On creation the client recovers an existing session from storage, or — on the callback URL — exchanges the PKCE `?code=` for tokens.
 
+The session lives in Nuxt's `useState` — SSR-safe shared state that survives hydration. `onAuthStateChange` keeps it updated on login, logout, token refresh, or a change in another tab. It returns `{ data: { subscription } }`; call `subscription.unsubscribe()` if you ever need to tear the listener down. Here it lives for the app's lifetime, so we let it run.
+
 ## Step 3: Wire a Reactive Session Composable
 
-Wrap the client in a `useAuth()` composable. It holds the session in Nuxt's `useState` — SSR-safe shared state that survives hydration — seeds it once with `getSession()`, and keeps it updated with `onAuthStateChange` on login, logout, token refresh, or a change in another tab. All of that runs client-side, guarded by `import.meta.client`.
+Wrap the client in a `useAuth()` composable. It only **reads** the shared `useState` the plugin keeps up to date, so you can call it from any component without adding a listener each time.
 
 ```ts
-// composables/useAuth.ts
+// app/composables/useAuth.ts
 import type { Session } from '@faable/auth-js'
 
 export function useAuth() {
+  // Only defined in the browser (it comes from a client plugin).
   const { $auth } = useNuxtApp()
   const session = useState<Session | null>('faable-session', () => null)
-
-  // Only the browser has $auth (client plugin) and window.
-  if (import.meta.client && $auth) {
-    // Keep state in sync with every auth change (login, refresh, logout, other tabs).
-    $auth.onAuthStateChange((_event, next) => {
-      session.value = next
-    })
-
-    // Seed the initial value once (also auto-refreshes an expired session).
-    $auth.getSession().then(({ data }) => {
-      session.value = data.session
-    })
-  }
+  const ready = useState('faable-ready', () => false)
 
   return {
     auth: $auth,
     session,
+    ready,
     user: computed(() => session.value?.user ?? null),
+    // Redirects to the tenant's hosted login (Authorization Code + PKCE).
     signIn: () => $auth?.signIn(),
+    // Clears the local session and the SSO session, then comes back here.
     signOut: () =>
       $auth?.signOut({ scope: 'global', returnTo: window.location.origin })
   }
 }
 ```
 
-`onAuthStateChange` returns `{ data: { subscription } }`; call `subscription.unsubscribe()` if you ever need to tear the listener down. Here it lives for the app's lifetime, so we let it run.
+`ready` turns `true` once the plugin has read the stored session, so the UI can tell "loading" from "signed out".
 
 ## Step 4: Login, User, and Logout
 
-Any page or component reads the composable. Because sign-in state only exists in the browser, wrap the auth UI in `<ClientOnly>` — it renders nothing on the server and mounts the real UI after hydration, so there's no flash of the wrong state.
+`app.vue` renders the current page with `<NuxtPage />` — without it, Nuxt never mounts the files in `pages/`, including the callback page in Step 5.
 
 ```vue
-<!-- app.vue -->
+<!-- app/app.vue -->
+<template>
+  <main>
+    <NuxtPage />
+  </main>
+</template>
+```
+
+The home page reads the composable. Because sign-in state only exists in the browser, wrap the auth UI in `<ClientOnly>` — it renders nothing on the server and mounts the real UI after hydration, so there's no flash of the wrong state.
+
+```vue
+<!-- app/pages/index.vue -->
 <script setup lang="ts">
-const { session, user, signIn, signOut } = useAuth();
+const { session, ready, user, signIn, signOut } = useAuth()
 </script>
 
 <template>
   <ClientOnly>
-    <button v-if="!session" @click="signIn">Sign in</button>
+    <p v-if="!ready">Loading…</p>
+    <button v-else-if="!session" @click="signIn">Sign in</button>
     <div v-else>
       <p>Hello {{ user?.email }}</p>
       <button @click="signOut">Sign out</button>
@@ -122,25 +175,21 @@ const { session, user, signIn, signOut } = useAuth();
 </template>
 ```
 
-- `signIn()` sends the user to your tenant's [Universal Login](../hosted-login.mdx) with every [connection](../connections.md) you've enabled. Target one directly with `signInWithOauthConnection({ connection_id: "connection_..." })`.
-- `signOut({ scope: 'global', returnTo })` clears the local session **and** the SSO cookie on the auth server, so the user is signed out of every app on your tenant. `signOut()` alone signs out of this app only: it revokes this app's refresh token and stays on the page. `returnTo` must be in **Allowed Logout URLs**.
-- Both methods redirect the browser on success — the promise intentionally never resolves, so don't put code after the `await`. The UI updates through the composable's `useState`, not a return value.
-
 ## Step 5: The Callback Page
 
 Add a `/callback` page that finishes the exchange, then navigates home. Run `handleRedirectCallback()` in `onMounted` so it only fires in the browser. It's idempotent — the client already started the exchange on creation — and returns `{ error, returnTo }`, so deep links survive the login round-trip if you passed `returnTo` to `signInWithOauthConnection({ returnTo })`.
 
 ```vue
-<!-- pages/callback.vue -->
+<!-- app/pages/callback.vue -->
 <script setup lang="ts">
-const { $auth } = useNuxtApp();
-const message = ref("Signing you in…");
+const { $auth } = useNuxtApp()
+const message = ref('Signing you in…')
 
 onMounted(async () => {
-  const { error, returnTo } = await $auth.handleRedirectCallback();
-  if (error) message.value = error.message;
-  else navigateTo(returnTo ?? "/");
-});
+  const { error, returnTo } = await $auth.handleRedirectCallback()
+  if (error) message.value = error.message
+  else await navigateTo(returnTo ?? '/', { replace: true })
+})
 </script>
 
 <template>
@@ -152,22 +201,50 @@ Nuxt's file-based router serves this at `/callback` automatically — the same p
 
 ## Step 6: Call Your API
 
-The access token lives on the session. Read it fresh before each call — `getSession()` auto-refreshes an expired session:
+The access token lives on the session. Read it fresh before each call — `getSession()` auto-refreshes an expired session. Nuxt composables such as `useNuxtApp()` belong in `setup`, not in a plain async function run from a click handler, so `useApi()` captures `$auth` at setup and returns a function you can call from any event handler:
 
 ```ts
-// composables/apiFetch.ts
-export async function apiFetch(path: string) {
+// app/composables/useApi.ts
+// Call useApi() in setup, then use the returned function in event handlers.
+export function useApi() {
   const { $auth } = useNuxtApp()
-  const { data, error } = await $auth.getSession()
-  if (error || !data.session) throw new Error('Not signed in')
+  const apiUrl = useRuntimeConfig().public.apiUrl.replace(/\/+$/, '')
 
-  return fetch(`https://api.myapp.com${path}`, {
-    headers: { authorization: `Bearer ${data.session.access_token}` }
-  })
+  async function apiFetch(path: string): Promise<unknown> {
+    if (!$auth) throw new Error('The auth client only runs in the browser')
+    // Read the token fresh before each call: getSession() refreshes an expired one.
+    const { data, error } = await $auth.getSession()
+    if (error || !data.session) throw new Error('Not signed in')
+
+    const res = await fetch(`${apiUrl}${path}`, {
+      headers: { authorization: `Bearer ${data.session.access_token}` }
+    })
+    const body = await res.json().catch(() => null)
+    if (!res.ok) {
+      const challenge = res.headers.get('www-authenticate')
+      throw new Error(
+        `${res.status} ${res.statusText}${challenge ? ` (${challenge})` : ''}`
+      )
+    }
+    return body
+  }
+
+  return { apiUrl, apiFetch }
 }
 ```
 
-If your backend validates the token's `audience`, pass your [API](../apis.md) identifier when creating the client (`createClient({ ..., audience: "https://api.myapp.com" })`) — and see [Validate Access Tokens](../validate-access-tokens.md) for the Express middleware on the other side.
+```vue
+<!-- app/pages/index.vue -->
+<script setup lang="ts">
+const { apiFetch } = useApi()
+
+async function callApi() {
+  console.log(await apiFetch('/api/private'))
+}
+</script>
+```
+
+If your backend validates the token's `audience`, set your [API](../apis.md) identifier in `NUXT_PUBLIC_FAABLE_AUTH_AUDIENCE` — the plugin passes it to `createClient` as `audience` — and see [Validate Access Tokens](../validate-access-tokens.md) for the Express middleware on the other side.
 
 ---
 
@@ -179,11 +256,11 @@ If your backend validates the token's `audience`, pass your [API](../apis.md) id
 
 ### How do I keep the session reactive without it breaking hydration?
 
-Hold it in `useState<Session | null>("faable-session", () => null)` — Nuxt's SSR-safe shared state — update it from `onAuthStateChange`, and seed it once with `getSession()` (Step 3). Every component that calls `useAuth()` shares the same state, and wrapping auth UI in `<ClientOnly>` avoids a server/client mismatch since the real session only exists in the browser.
+Hold it in `useState<Session | null>('faable-session', () => null)` — Nuxt's SSR-safe shared state — update it from `onAuthStateChange`, and seed it once with `getSession()`, both in the client plugin (Step 2) so the listener is added only once. Every component that calls `useAuth()` shares the same state, and wrapping auth UI in `<ClientOnly>` avoids a server/client mismatch since the real session only exists in the browser.
 
 ### How do I get the access token in Nuxt?
 
-From the session: `const { data } = await $auth.getSession()`, then `data.session?.access_token`. There is no separate `getAccessToken()` — `getSession()` already refreshes expired tokens before returning. Read it fresh right before each API call, as in Step 6.
+From the session: `const { data } = await $auth.getSession()`, then `data.session?.access_token`. There is no separate `getAccessToken()` — `getSession()` already refreshes expired tokens before returning. Read it fresh right before each API call, as in Step 6 — and call `useNuxtApp()` at setup, not inside the handler.
 
 ### How do I send users straight to one provider?
 

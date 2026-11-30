@@ -133,7 +133,7 @@
   },
   "content/auth/guides/mcp-authorization.mdx": {
     "published": "2026-10-11T13:11:17+02:00",
-    "modified": "2026-10-31T12:56:13.191Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/guides/migrate-from-auth0.mdx": {
     "published": "2026-06-27T13:49:17+02:00",
@@ -217,7 +217,7 @@
   },
   "content/auth/oauth-flows/client-credentials.mdx": {
     "published": "2026-04-08T20:16:59+02:00",
-    "modified": "2026-11-16T11:02:06.684Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/oauth-flows/device-code.mdx": {
     "modified": "2026-09-15T20:25:27+02:00",
@@ -273,47 +273,47 @@
   },
   "content/auth/quickstart/angular.mdx": {
     "published": "2026-07-07T12:06:31+02:00",
-    "modified": "2026-10-29T11:42:58.018Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/fastapi.mdx": {
     "published": "2026-07-27T13:52:25+02:00",
-    "modified": "2026-11-16T19:04:39.963Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/index.mdx": {
     "published": "2026-07-27T14:41:26+02:00",
-    "modified": "2026-11-16T19:04:39.963Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/javascript.mdx": {
     "published": "2026-07-07T12:06:31+02:00",
-    "modified": "2026-10-29T11:42:58.018Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/nextjs-server-side.mdx": {
-    "modified": "2026-09-25T17:03:32+02:00",
-    "published": "2026-07-09T11:50:57+02:00"
+    "published": "2026-07-09T11:50:57+02:00",
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/nextjs.mdx": {
     "published": "2026-05-19T18:22:48+02:00",
-    "modified": "2026-11-16T19:04:39.963Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/nuxt.mdx": {
     "published": "2026-07-07T12:06:31+02:00",
-    "modified": "2026-10-29T11:42:58.018Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/react-native.md": {
-    "modified": "2026-09-15T20:25:27+02:00",
-    "published": "2026-03-31T11:42:44+02:00"
+    "published": "2026-03-31T11:42:44+02:00",
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/react.mdx": {
     "published": "2026-07-04T11:36:09+02:00",
-    "modified": "2026-10-29T11:42:58.018Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/sveltekit.mdx": {
     "published": "2026-07-07T12:06:31+02:00",
-    "modified": "2026-10-29T11:42:58.018Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/quickstart/vue.mdx": {
     "published": "2026-07-07T12:06:31+02:00",
-    "modified": "2026-10-29T11:42:58.018Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/roles-and-permissions.md": {
     "published": "2026-10-26T13:01:19.542Z",
@@ -413,7 +413,7 @@
   },
   "content/auth/validate-access-tokens.mdx": {
     "published": "2026-07-04T11:32:47+02:00",
-    "modified": "2026-10-26T13:01:19.542Z"
+    "modified": "2026-11-30T22:04:46.823Z"
   },
   "content/auth/what-is-a-multi-tenant-identity-server.mdx": {
     "published": "2026-06-26T11:51:20+02:00",

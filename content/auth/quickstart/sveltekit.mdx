@@ -1,17 +1,19 @@
 ---
 schema: faq
 title: SvelteKit Authentication — Add OAuth PKCE Login
-description: Add OAuth 2.0 login with PKCE to a SvelteKit SPA using @faable/auth-js. Create the client, keep the session in a Svelte store, call your API, and sign out — with SSR disabled for a client-side app.
+description: Add OAuth 2.0 login with PKCE to a SvelteKit SPA using @faable/auth-js. Create the client, keep the session in Svelte 5 runes state, call your API, and sign out — with SSR disabled for a client-side app.
 rank: high
 ---
 
 # SvelteKit Quickstart 🧡
 
-Add a complete login experience to a **SvelteKit** app. `@faable/auth-js` drives the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md), stores the session, refreshes tokens, and syncs across tabs. You wire it into Svelte's reactivity with a single `writable` store.
+Add a complete login experience to a **SvelteKit 3** app with **Svelte 5**. `@faable/auth-js` drives the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md), stores the session, refreshes tokens, and syncs across tabs. You wire it into Svelte's reactivity with a single `$state` object.
 
 This is the same framework-agnostic core as the [JavaScript quickstart](javascript.md) — **`createClient` + `onAuthStateChange` + `getSession`** — expressed idiomatically in Svelte. There's no `@faable/auth-helpers-svelte` package: Svelte uses the core client directly.
 
 You need one package: **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** — no framework helper required.
+
+Complete runnable example: [`sveltekit`](https://github.com/faablecloud/faableauth-examples/tree/main/sveltekit)
 
 ---
 
@@ -25,6 +27,8 @@ In the [Faable Dashboard](https://dashboard.faable.com), create a **Client** for
 
 Note your **auth domain** (`your-domain.auth.faable.link`) and **Client ID**. SPAs are public clients — no client secret is involved.
 
+You also need **Node.js 22.17+**, which SvelteKit 3 requires.
+
 ---
 
 ## 🛠️ Step 1: Create the App and Install
@@ -33,9 +37,29 @@ Note your **auth domain** (`your-domain.auth.faable.link`) and **Client ID**. SP
 npx sv create my-app
 cd my-app
 npm install @faable/auth-js
+npm install -D @sveltejs/adapter-static
 ```
 
-Choose the **SvelteKit minimal** template and **TypeScript** when the scaffolder prompts.
+Choose the **minimal** template and **TypeScript** when the scaffolder prompts.
+
+The scaffold installs `adapter-auto`, which expects a server. A client-only app is a static site, so build it with `adapter-static` and a `fallback` page: every route, `/callback` included, is served by `index.html` on any static host. In SvelteKit 3 the configuration lives in the `sveltekit()` Vite plugin:
+
+```ts
+// vite.config.ts
+import adapter from '@sveltejs/adapter-static'
+import { sveltekit } from '@sveltejs/kit/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    sveltekit({
+      // A client-side SPA: every route falls back to index.html, so /callback
+      // works on any static host.
+      adapter: adapter({ fallback: 'index.html' })
+    })
+  ]
+})
+```
 
 ## Step 2: Create the Auth Client and Disable SSR
 
@@ -46,58 +70,122 @@ Choose the **SvelteKit minimal** template and **TypeScript** when the scaffolder
 export const ssr = false
 ```
 
-Now create the client. Keeping it in `src/lib` makes it importable everywhere via the `$lib` alias:
+Declare your tenant settings in `src/env.ts`. SvelteKit 3 reads them from the environment or `.env` and exposes them through `$app/env/public`; `static: true` inlines them at build time, which is what a static SPA needs. None of them is a secret.
 
 ```ts
-// src/lib/auth.ts
-import { createClient } from '@faable/auth-js'
+// src/env.ts
+import { defineEnvVars } from '@sveltejs/kit/env'
 
+const required = (name: string) => (value: string | undefined) => {
+  if (!value) throw new Error(`${name} is not set.`)
+  return value
+}
+
+export const variables = defineEnvVars({
+  FAABLE_AUTH_DOMAIN: {
+    public: true,
+    static: true,
+    description: 'Faable Auth tenant domain, e.g. acme.auth.faable.link',
+    schema: required('FAABLE_AUTH_DOMAIN')
+  },
+  FAABLE_AUTH_CLIENT_ID: {
+    public: true,
+    static: true,
+    description: 'Client id of the SPA client',
+    schema: required('FAABLE_AUTH_CLIENT_ID')
+  },
+  FAABLE_AUTH_AUDIENCE: {
+    public: true,
+    static: true,
+    description: 'Optional API identifier the access token is issued for',
+    schema: value => value || undefined
+  }
+})
+```
+
+```bash
+# .env
+FAABLE_AUTH_DOMAIN=your-domain.auth.faable.link
+FAABLE_AUTH_CLIENT_ID=YOUR_CLIENT_ID
+```
+
+Now create the client. SvelteKit 3 removed the `$lib` alias; map `#lib/*` to `src/lib/*` with Node's subpath imports in `package.json`, and import with the explicit file extension (`#lib/auth.svelte.ts`):
+
+```json
+{
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
+
+The file ends in `.svelte.ts` so it can use runes in Step 3:
+
+```ts
+// src/lib/auth.svelte.ts
+import {
+  FAABLE_AUTH_AUDIENCE,
+  FAABLE_AUTH_CLIENT_ID,
+  FAABLE_AUTH_DOMAIN
+} from '$app/env/public'
+import { type Session, createClient } from '@faable/auth-js'
+
+// SSR is off (src/routes/+layout.ts), so this module only runs in the browser.
 export const auth = createClient({
-  domain: 'your-domain.auth.faable.link',
-  clientId: 'YOUR_CLIENT_ID',
-  redirectUri: window.location.origin + '/callback'
+  domain: FAABLE_AUTH_DOMAIN,
+  clientId: FAABLE_AUTH_CLIENT_ID,
+  redirectUri: window.location.origin + '/callback',
+  audience: FAABLE_AUTH_AUDIENCE
 })
 ```
 
 The client initializes itself on creation: it recovers an existing session from storage, or — on the callback URL — exchanges the PKCE `?code=` for tokens.
 
-## Step 3: Expose the Session as a Store
+## Step 3: Expose the Session as Reactive State
 
-Wrap the SDK's session in a Svelte `writable` so any component can read it reactively. Subscribe once with `onAuthStateChange` to keep the store fresh on login, logout, token refresh, and cross-tab changes — then seed it once with `getSession()`.
+Hold the SDK's session in a Svelte 5 `$state` object so any component can read it reactively. Subscribe once with `onAuthStateChange` to keep it fresh on login, logout, token refresh, and cross-tab changes — then seed it once with `getSession()`.
 
 ```ts
-// src/lib/auth.ts (continued)
-import type { Session } from '@faable/auth-js'
-import { writable } from 'svelte/store'
+// src/lib/auth.svelte.ts (continued)
 
-export const session = writable<Session | null>(null)
+// Reactive session state (Svelte 5 runes). Read `authState.session` in any
+// component; it updates on login, logout, token refresh and cross-tab changes.
+export const authState = $state<{ session: Session | null; ready: boolean }>({
+  session: null,
+  ready: false
+})
 
-// Update the store on every auth change…
-auth.onAuthStateChange((_event, current) => session.set(current))
+auth.onAuthStateChange((_event, session) => {
+  authState.session = session
+})
 
-// …and seed it once with the current session.
-auth.getSession().then(({ data }) => session.set(data.session))
+auth.getSession().then(({ data }) => {
+  authState.session = data.session
+  authState.ready = true
+})
 ```
 
-`getSession()` returns (and auto-refreshes) the current session; `onAuthStateChange` fires on every subsequent change.
+`getSession()` returns (and auto-refreshes) the current session; `onAuthStateChange` fires on every subsequent change. `ready` turns `true` once the stored session has been read, so the UI can tell "loading" from "signed out". Export the object and mutate its properties: a `$state` variable that is reassigned can't be exported from a module.
 
 ## Step 4: Login, User, and Logout
 
-Read the store with Svelte's `$` auto-subscription — no session shows a **Sign in** button, a session shows the user and a **Sign out** button.
+Read `authState` directly — it's reactive, no `$` prefix or subscription needed. No session shows a **Sign in** button, a session shows the user and a **Sign out** button. Svelte 5 event handlers are plain attributes: `onclick`, not `on:click`.
 
 ```svelte
 <!-- src/routes/+page.svelte -->
 <script lang="ts">
-  import { auth, session } from "$lib/auth";
+  import { auth, authState } from '#lib/auth.svelte.ts';
+
+  const user = $derived(authState.session?.user);
 </script>
 
-{#if !$session}
-  <button on:click={() => auth.signIn()}>
-    Sign in
-  </button>
+{#if !authState.ready}
+  <p>Loading…</p>
+{:else if !user}
+  <button onclick={() => auth.signIn()}>Sign in</button>
 {:else}
-  <p>Hello {$session.user.email}</p>
-  <button on:click={() => auth.signOut({ scope: 'global', returnTo: window.location.origin })}>
+  <p>Hello {user.email}</p>
+  <button onclick={() => auth.signOut({ scope: 'global', returnTo: window.location.origin })}>
     Sign out
   </button>
 {/if}
@@ -105,7 +193,7 @@ Read the store with Svelte's `$` auto-subscription — no session shows a **Sign
 
 - `signIn()` sends the user to your tenant's [Universal Login](../hosted-login.mdx) with every [connection](../connections.md) you've enabled. Target one directly with `signInWithOauthConnection({ connection_id: "connection_..." })`.
 - `signOut({ scope: 'global', returnTo })` clears the local session **and** the SSO cookie on the auth server, so the user is signed out of every app on your tenant. `signOut()` alone signs out of this app only: it revokes this app's refresh token and stays on the page. `returnTo` must be in **Allowed Logout URLs**.
-- Both methods redirect the browser on success — the promise intentionally never resolves, so don't put code after the `await`. Post-login logic belongs in `onAuthStateChange` (Step 3), which already updates the store.
+- Both methods redirect the browser on success — the promise intentionally never resolves, so don't put code after the `await`. Post-login logic belongs in `onAuthStateChange` (Step 3), which already updates `authState`.
 
 ## Step 5: Add the Callback Route
 
@@ -114,16 +202,16 @@ Create a `/callback` route that finishes the login and returns home. `handleRedi
 ```svelte
 <!-- src/routes/callback/+page.svelte -->
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
-  import { auth } from "$lib/auth";
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { auth } from '#lib/auth.svelte.ts';
 
-  let message = "Signing you in…";
+  let message = $state('Signing you in…');
 
   onMount(async () => {
     const { error, returnTo } = await auth.handleRedirectCallback();
     if (error) message = error.message;
-    else goto(returnTo ?? "/", { replaceState: true });
+    else goto(returnTo ?? '/', { replaceState: true });
   });
 </script>
 
@@ -136,9 +224,10 @@ The access token lives on the session. Read it fresh before each call — `getSe
 
 ```ts
 // src/lib/api.ts
-import { auth } from '$lib/auth'
+import { auth } from '#lib/auth.svelte.ts'
 
-export async function apiFetch(path: string) {
+/** Calls the API with a fresh access token (getSession() refreshes it when expired). */
+export async function apiFetch(path: string): Promise<Response> {
   const { data, error } = await auth.getSession()
   if (error || !data.session) throw new Error('Not signed in')
 
@@ -148,7 +237,7 @@ export async function apiFetch(path: string) {
 }
 ```
 
-If your backend validates the token's `audience`, pass your [API](../apis.md) identifier when creating the client (`createClient({ ..., audience: "https://api.myapp.com" })`) — and see [Validate Access Tokens](../validate-access-tokens.md) for the Express middleware on the other side.
+If your backend validates the token's `audience`, set your [API](../apis.md) identifier in `FAABLE_AUTH_AUDIENCE` — the client passes it to `createClient` as `audience` — and see [Validate Access Tokens](../validate-access-tokens.md) for the Express middleware on the other side.
 
 ---
 
@@ -156,11 +245,11 @@ If your backend validates the token's `audience`, pass your [API](../apis.md) id
 
 ### Why do I need `export const ssr = false`?
 
-`createClient` and the PKCE flow use `window` and `localStorage`, which don't exist during server-side rendering. Disabling SSR in the root `+layout.ts` runs the app as a client-side SPA so the auth client is only ever constructed in the browser. If you want to keep SSR for other routes, guard the client-side code with `browser` from `$app/environment` instead.
+`createClient` and the PKCE flow use `window` and `localStorage`, which don't exist during server-side rendering. Disabling SSR in the root `+layout.ts` runs the app as a client-side SPA so the auth client is only ever constructed in the browser. If you want to keep SSR for other routes, guard the client-side code with `browser` from `$app/env` instead.
 
 ### How do I read the session in a component?
 
-Import the `session` store and use `$session` — Svelte's `$` prefix auto-subscribes and re-renders on every change (login, logout, refresh, cross-tab sync). The user is at `$session.user` (e.g. `$session.user.email`).
+Import `authState` from `#lib/auth.svelte.ts` and read `authState.session` — it's Svelte 5 `$state`, so any component or `$derived` that reads it re-renders on every change (login, logout, refresh, cross-tab sync). The user is at `authState.session?.user` (e.g. `authState.session?.user.email`).
 
 ### How do I get the access token?
 

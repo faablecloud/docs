@@ -73,23 +73,43 @@ Your tenant publishes its public keys at <TennantDomain url="/.well-known/jwks.j
 The complete pattern using [`jose`](https://www.npmjs.com/package/jose), which caches the JWKS and re-fetches it on key rotation automatically:
 
 ```ts
-import express from 'express'
+import express, {
+  type NextFunction,
+  type Request,
+  type Response
+} from 'express'
 import { type JWTPayload, createRemoteJWKSet, jwtVerify } from 'jose'
 
 const ISSUER = 'https://your-domain.auth.faable.link' // your tenant — NO trailing slash
 const AUDIENCE = 'https://api.myapp.com' // your API's identifier in the dashboard
 
+type AccessToken = JWTPayload & {
+  scope?: string
+  permissions?: string
+  client_id?: string
+}
+
+// Lets TypeScript know about `req.auth`
+declare global {
+  namespace Express {
+    interface Request {
+      auth?: AccessToken
+    }
+  }
+}
+
 const JWKS = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks.json`))
 
-async function checkJwt(req, res, next) {
-  const token = req.headers.authorization?.replace(/^Bearer /i, '')
+async function checkJwt(req: Request, res: Response, next: NextFunction) {
+  const token = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '')?.[1]
   if (!token) {
     res.set('WWW-Authenticate', 'Bearer')
-    return res.status(401).json({ error: 'missing_token' })
+    res.status(401).json({ error: 'missing_token' })
+    return
   }
 
   try {
-    const { payload } = await jwtVerify(token, JWKS, {
+    const { payload } = await jwtVerify<AccessToken>(token, JWKS, {
       issuer: ISSUER,
       audience: AUDIENCE, // also rejects OIDC-only tokens issued without an audience
       algorithms: ['RS256']
@@ -103,24 +123,26 @@ async function checkJwt(req, res, next) {
 }
 
 // Authorize per-route: `scope` and `permissions` are space-separated strings
-const requireScope = (required: string) => (req, res, next) => {
-  const granted = new Set(
-    `${req.auth.scope ?? ''} ${req.auth.permissions ?? ''}`.split(/\s+/)
-  )
-  if (!granted.has(required)) {
-    res.set(
-      'WWW-Authenticate',
-      `Bearer error="insufficient_scope", scope="${required}"`
+const requireScope =
+  (required: string) => (req: Request, res: Response, next: NextFunction) => {
+    const granted = new Set(
+      `${req.auth?.scope ?? ''} ${req.auth?.permissions ?? ''}`.split(/\s+/)
     )
-    return res.status(403).json({ error: 'insufficient_scope' })
+    if (!granted.has(required)) {
+      res.set(
+        'WWW-Authenticate',
+        `Bearer error="insufficient_scope", scope="${required}"`
+      )
+      res.status(403).json({ error: 'insufficient_scope' })
+      return
+    }
+    next()
   }
-  next()
-}
 
 const app = express()
 
 app.get('/orders', checkJwt, requireScope('read:orders'), (req, res) => {
-  res.json({ orders: [], for: req.auth.sub })
+  res.json({ orders: [], for: req.auth?.sub })
 })
 
 app.listen(3000)
@@ -157,6 +179,20 @@ def has_scope(claims: dict, required: str) -> bool:
 ```
 
 Go, Java and .NET all have JWKS-aware JWT libraries; point them at your tenant's discovery URL and set issuer, audience and RS256 the same way.
+
+Each of these runnable examples applies the same four checks and the same scope rule:
+
+- [Express](https://github.com/faablecloud/faableauth-examples/tree/main/express) — `jose`
+- [NestJS](https://github.com/faablecloud/faableauth-examples/tree/main/nestjs) — `jose` in a global guard
+- [Hono](https://github.com/faablecloud/faableauth-examples/tree/main/hono) — `jose`
+- [FastAPI](https://github.com/faablecloud/faableauth-examples/tree/main/fastapi) — PyJWT
+- [Django REST Framework](https://github.com/faablecloud/faableauth-examples/tree/main/django) — PyJWT
+- [Flask](https://github.com/faablecloud/faableauth-examples/tree/main/flask) — PyJWT
+- [Go (`net/http`)](https://github.com/faablecloud/faableauth-examples/tree/main/go) — `golang-jwt` + `keyfunc`
+- [Spring Boot](https://github.com/faablecloud/faableauth-examples/tree/main/spring-boot) — OAuth2 Resource Server
+- [ASP.NET Core](https://github.com/faablecloud/faableauth-examples/tree/main/dotnet) — `JwtBearer`
+- [Rails](https://github.com/faablecloud/faableauth-examples/tree/main/rails) — the `jwt` gem
+- [Laravel](https://github.com/faablecloud/faableauth-examples/tree/main/laravel) — `firebase/php-jwt`
 
 ---
 
@@ -242,6 +278,7 @@ Same four checks with [PyJWT](https://pyjwt.readthedocs.io/) — `PyJWKClient` h
 
 ## 🔗 Related
 
+- **Complete runnable example: [`express`](https://github.com/faablecloud/faableauth-examples/tree/main/express)** — this middleware in a TypeScript Express 5 API.
 - **[FastAPI Quickstart](quickstart/fastapi.md)** — the Python version of this guide, with PyJWT and FastAPI dependencies.
 - **[APIs](apis.md)** — register your API, define its `identifier` (audience), token dialect and permission catalog.
 - **[Client Credentials Flow](oauth-flows/client-credentials.md)** — how machine clients obtain the tokens your API validates.

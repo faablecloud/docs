@@ -13,6 +13,8 @@ This is the framework-agnostic core pattern: **`createClient` + `onAuthStateChan
 
 You need one package: **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** — no framework helper required.
 
+Complete runnable example: [`javascript-vite`](https://github.com/faablecloud/faableauth-examples/tree/main/javascript-vite).
+
 ---
 
 ## ✅ Prerequisites
@@ -61,7 +63,7 @@ import { auth } from './auth'
 const app = document.querySelector<HTMLDivElement>('#app')!
 
 async function render() {
-  // On the callback route, finish the login and go home (Step 5)
+  // On the callback route, finish the login and go home (Step 4)
   if (location.pathname === '/callback') {
     const { error, returnTo } = await auth.handleRedirectCallback()
     if (error)
@@ -90,8 +92,13 @@ async function render() {
 }
 
 // Re-render on every auth change, then do the first render.
-auth.onAuthStateChange(() => render())
-render()
+// Don't return render()'s promise from the listener: the SDK awaits listeners while it
+// initializes, and render() awaits handleRedirectCallback() on /callback, which waits for
+// that same initialization.
+auth.onAuthStateChange(() => {
+  void render()
+})
+void render()
 ```
 
 - `signIn()` sends the user to your tenant's [Universal Login](../hosted-login.mdx) with every [connection](../connections.md) you've enabled. Target one directly with `signInWithOauthConnection({ connection_id: "connection_..." })`.
@@ -100,7 +107,7 @@ render()
 
 ## Step 4: Add the Callback Route
 
-The `render()` above already handles `/callback` by calling `handleRedirectCallback()`. In a Vite SPA, make sure a request to `/callback` serves the same `index.html` (add a rewrite in `vite.config.ts`, or use hash routing). `handleRedirectCallback()` awaits the code-for-tokens exchange (it's idempotent — the client already started it) and returns `{ error, returnTo }`, so deep links survive the login round-trip if you passed `returnTo` to `signInWithOauthConnection({ returnTo })`.
+The `render()` above already handles `/callback` by calling `handleRedirectCallback()`. Vite's dev and preview servers already serve `index.html` for `/callback` (its default `appType: 'spa'`), so there is nothing to configure locally. In production, configure your host to fall back to `index.html` for unknown paths (or use hash routing). `handleRedirectCallback()` awaits the code-for-tokens exchange (it's idempotent — the client already started it) and returns `{ error, returnTo }`, so deep links survive the login round-trip if you passed `returnTo` to `signInWithOauthConnection({ returnTo })`.
 
 ## Step 5: Call Your API
 

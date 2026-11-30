@@ -14,10 +14,10 @@ Pick your stack and wire up login, sessions and protected routes. Every frontend
 | ------------------------------------------------------------ | ------------------------------------------------------------------------ |
 | [React (SPA)](/auth/quickstart/react)                        | A client-side React app (Vite, CRA) with no server of its own.           |
 | [Next.js](/auth/quickstart/nextjs)                           | App Router with client components driving the session.                   |
-| [Next.js (Server-Side)](/auth/quickstart/nextjs-server-side) | You need the session in Server Components, Route Handlers or middleware. |
+| [Next.js (Server-Side)](/auth/quickstart/nextjs-server-side) | You need the session in Server Components, Route Handlers or `proxy.ts`. |
 | [Vue](/auth/quickstart/vue)                                  | A Vue 3 SPA.                                                             |
-| [Nuxt](/auth/quickstart/nuxt)                                | Nuxt 3, with the session available on the server side too.               |
-| [SvelteKit](/auth/quickstart/sveltekit)                      | SvelteKit, load functions included.                                      |
+| [Nuxt](/auth/quickstart/nuxt)                                | Nuxt 4, with a client plugin and SSR-safe rendering.                     |
+| [SvelteKit](/auth/quickstart/sveltekit)                      | SvelteKit 3 and Svelte 5 runes, built as a static SPA.                   |
 | [Angular](/auth/quickstart/angular)                          | Angular with a route guard and an HTTP interceptor.                      |
 | [JavaScript (Vanilla)](/auth/quickstart/javascript)          | No framework — the framework-agnostic core pattern the others build on.  |
 | [React Native](/auth/quickstart/react-native)                | Mobile, using the system browser and a deep-link callback.               |
@@ -29,6 +29,28 @@ Pick your stack and wire up login, sessions and protected routes. Every frontend
 | [FastAPI (Python)](/auth/quickstart/fastapi) | Your API receives a `Bearer` token and must verify it — signature, issuer, audience and scopes. |
 
 For Node.js the equivalent walkthrough lives in [Validate Access Tokens](/auth/validate-access-tokens), with an Express middleware. Any language works: the four checks are the same, and every stack has a JWKS-aware JWT library.
+
+## Runnable examples
+
+Every quickstart has a complete, runnable app in [faableauth-examples](https://github.com/faablecloud/faableauth-examples), built and tested against the current release of its framework. It also has examples for stacks without a quickstart here:
+
+| Stack                                                                                                     | What it shows                                                                 |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [Astro](https://github.com/faablecloud/faableauth-examples/tree/main/astro)                               | Server-side session in middleware, with on-demand rendering.                  |
+| [React Router](https://github.com/faablecloud/faableauth-examples/tree/main/react-router)                 | Server-side session in loaders and actions (React Router 8, ex-Remix).        |
+| [Remix 3](https://github.com/faablecloud/faableauth-examples/tree/main/remix)                             | Server-side session in Remix 3.                                               |
+| [Express](https://github.com/faablecloud/faableauth-examples/tree/main/express)                           | A TypeScript API that validates access tokens with `jose`.                    |
+| [NestJS](https://github.com/faablecloud/faableauth-examples/tree/main/nestjs)                             | The same checks in a global guard.                                            |
+| [Hono](https://github.com/faablecloud/faableauth-examples/tree/main/hono)                                 | An API for Node, Bun, Deno or Workers.                                        |
+| [Django](https://github.com/faablecloud/faableauth-examples/tree/main/django)                             | Django REST Framework with PyJWT.                                             |
+| [Flask](https://github.com/faablecloud/faableauth-examples/tree/main/flask)                               | Flask with PyJWT.                                                             |
+| [Go](https://github.com/faablecloud/faableauth-examples/tree/main/go)                                     | `net/http` with `golang-jwt` and `keyfunc`.                                   |
+| [Spring Boot](https://github.com/faablecloud/faableauth-examples/tree/main/spring-boot)                   | Spring Security's OAuth2 Resource Server.                                     |
+| [ASP.NET Core](https://github.com/faablecloud/faableauth-examples/tree/main/dotnet)                       | The `JwtBearer` handler.                                                      |
+| [Rails](https://github.com/faablecloud/faableauth-examples/tree/main/rails)                               | A Rails API with the `jwt` gem.                                               |
+| [Laravel](https://github.com/faablecloud/faableauth-examples/tree/main/laravel)                           | Laravel with `firebase/php-jwt`.                                              |
+| [Client credentials](https://github.com/faablecloud/faableauth-examples/tree/main/m2m-client-credentials) | A backend job gets a machine-to-machine token, caches it and calls an API.    |
+| [MCP server](https://github.com/faablecloud/faableauth-examples/tree/main/mcp-server)                     | A remote MCP server protected with OAuth, ready for Claude and MCP Inspector. |
 
 ## Before you start
 

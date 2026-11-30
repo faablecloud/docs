@@ -13,6 +13,8 @@ Add Faable Auth to your Next.js application to easily authenticate your users. T
 
 The examples below cover both the **App Router** (`app/`, Next.js 13+) and the **Pages Router** (`pages/`). Pick the tab that matches your project.
 
+Complete runnable example: [`nextjs`](https://github.com/faablecloud/faableauth-examples/tree/main/nextjs)
+
 ## Prerequisites
 
 Before you start, you need to prepare your Faable Auth environment:
@@ -21,7 +23,10 @@ Before you start, you need to prepare your Faable Auth environment:
 
    > The **Custom Domains** section on that same Settings page is optional — it lets you serve the hosted login under your own brand (e.g. `auth.yourcompany.com`). You do **not** need to create one to follow this guide; the default `*.auth.faable.link` works out of the box. See [Custom Domain](../custom-domain.md) if you want to set one up later.
 
-2. **Client.** In the dashboard, create a new [Client](../clients.md) for your application and note its **Client ID**. Configure the **Allowed Callback URLs** to include your callback (e.g. `http://localhost:3000/callback` for local development).
+2. **Client.** In the dashboard, create a new [Client](../clients.md) for your application and note its **Client ID**. Configure:
+   - **Allowed Callback URLs:** your callback (e.g. `http://localhost:3000/callback` for local development).
+   - **Allowed Logout URLs:** where users land after signing out (e.g. `http://localhost:3000`).
+   - **Allowed Web Origins:** your app's origin (e.g. `http://localhost:3000`), so the browser can call the token endpoint.
 
 ## Installation
 
@@ -309,7 +314,7 @@ Yes — the examples above cover both. The only difference is where the `Session
 
 ### Where does the token exchange happen — server or client?
 
-Client-side. `@faable/auth-js` runs the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md) in the browser and stores the session; no secret ships to the server. To gate Next.js pages, Route Handlers, or middleware on the server — so protected content never reaches the browser without a session — read the session cookie with `getSessionFromCookies`; see [Next.js (Server-Side)](nextjs-server-side.md). To verify a `Bearer` access token your **API** receives, see [Validate Access Tokens](../validate-access-tokens.md).
+Client-side. `@faable/auth-js` runs the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md) in the browser and stores the session; no secret ships to the server. To gate Next.js pages, Route Handlers, or middleware on the server — so protected content never reaches the browser without a session — run the login on the server with `createFaableAuth()` from `@faable/auth-js/nextjs` and read the session with `getSession()`; see [Next.js (Server-Side)](nextjs-server-side.md). To verify a `Bearer` access token your **API** receives, see [Validate Access Tokens](../validate-access-tokens.md).
 
 ### How do I send users straight to one provider?
 
@@ -323,7 +328,7 @@ No. The SDK refreshes the session automatically in the background using the [Ref
 
 - **[React Quickstart](react.md)** — the same login for a Vite SPA.
 - **[Vue](vue.md)** · **[Nuxt](nuxt.md)** · **[SvelteKit](sveltekit.md)** · **[Angular](angular.md)** · **[JavaScript (vanilla)](javascript.md)** — the same client in other frameworks.
-- **[Next.js (Server-Side)](nextjs-server-side.md)** — protect routes in middleware and Server Components with `getSessionFromCookies`.
+- **[Next.js (Server-Side)](nextjs-server-side.md)** — `createFaableAuth()` and `getSession()` from `@faable/auth-js/nextjs` to protect routes in `proxy.ts` and Server Components.
 - **[Authorization Code Flow with PKCE](../oauth-flows/authorization-code.md)** — what the SDK does under the hood.
 - **[Validate Access Tokens](../validate-access-tokens.md)** — verify these tokens in your backend.
 - **[Connections](../connections.md)** — enable Google, GitHub, passwordless, and more.

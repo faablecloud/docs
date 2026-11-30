@@ -7,11 +7,13 @@ rank: high
 
 # Angular Quickstart 🅰️
 
-Add a complete login experience to a **standalone Angular** app (Angular 17+). `@faable/auth-js` drives the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md), stores the session, refreshes tokens, and syncs across tabs. You wire it to Angular's reactivity with a single root service that exposes the session as a **signal**.
+Add a complete login experience to a **standalone Angular** app (Angular 22). `@faable/auth-js` drives the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md), stores the session, refreshes tokens, and syncs across tabs. You wire it to Angular's reactivity with a single root service that exposes the session as a **signal**.
 
 This is the framework-agnostic core pattern: **`createClient` + `onAuthStateChange` + `getSession`**. The [JavaScript](javascript.md), [Vue](vue.md), and [SvelteKit](sveltekit.md) quickstarts are the same three calls wired into each framework — here they live in an injectable `AuthService`.
 
 You need one package: **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** — no Angular helper required.
+
+Complete runnable example: [`angular`](https://github.com/faablecloud/faableauth-examples/tree/main/angular)
 
 ---
 
@@ -36,7 +38,7 @@ cd my-app
 npm install @faable/auth-js
 ```
 
-Answer the `ng new` prompts however you like — this guide uses standalone components (the default since Angular 17) and the Angular Router.
+Angular CLI 22 needs Node.js `^22.22.3` or `^24.15`. Answer the `ng new` prompts however you like — this guide uses standalone components (the default) and the Angular Router, so the project has `src/app/app.ts` (the `App` component), `src/app/app.config.ts` and `src/app/app.routes.ts`.
 
 ## Step 2: Create the Auth Service
 
@@ -106,14 +108,13 @@ There's no extra wiring step — because `AuthService` is `providedIn: "root"`, 
 Inject the service and read the signal in the template with the new control flow (`@if`):
 
 ```ts
-// src/app/app.component.ts
+// src/app/app.ts
 import { Component, inject } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 import { AuthService } from "./auth.service";
 
 @Component({
   selector: "app-root",
-  standalone: true,
   imports: [RouterOutlet],
   template: `
     @if (!auth.session()) {
@@ -126,8 +127,8 @@ import { AuthService } from "./auth.service";
     <router-outlet />
   `,
 })
-export class AppComponent {
-  auth = inject(AuthService);
+export class App {
+  protected readonly auth = inject(AuthService);
 }
 ```
 
@@ -138,51 +139,52 @@ Signals make this reactive with zero boilerplate: when `onAuthStateChange` updat
 Add a `callback` route that runs `handleRedirectCallback()` once, then navigates home. It's idempotent — the client already started the exchange — and returns `{ error, returnTo }`, so deep links survive the login round-trip if you passed `returnTo` to `signInWithOauthConnection({ returnTo })`.
 
 ```ts
-// src/app/callback.component.ts
-import { Component, inject, signal, OnInit } from "@angular/core";
+// src/app/callback/callback.ts
+import { Component, OnInit, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
-import { AuthService } from "./auth.service";
+import { AuthService } from "../auth.service";
 
 @Component({
   selector: "app-callback",
-  standalone: true,
   template: `<p>{{ message() }}</p>`,
 })
-export class CallbackComponent implements OnInit {
-  private auth = inject(AuthService);
-  private router = inject(Router);
-  message = signal("Signing you in…");
+export class Callback implements OnInit {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  protected readonly message = signal("Signing you in…");
 
   async ngOnInit() {
+    // The client already started the code exchange when it was created;
+    // this awaits it and returns where to go next.
     const { error, returnTo } = await this.auth.handleCallback();
     if (error) this.message.set(error.message);
-    else this.router.navigateByUrl(returnTo ?? "/");
+    else this.router.navigateByUrl(returnTo ?? "/", { replaceUrl: true });
   }
 }
 ```
 
-Register the route and bootstrap the app:
+Register the route. `ng new` already passes `routes` to `provideRouter` in `app.config.ts`, which `main.ts` bootstraps:
 
 ```ts
 // src/app/app.routes.ts
 import { Routes } from '@angular/router'
-import { CallbackComponent } from './callback.component'
+import { Callback } from './callback/callback'
 
-export const routes: Routes = [
-  { path: 'callback', component: CallbackComponent }
-]
+export const routes: Routes = [{ path: 'callback', component: Callback }]
 ```
 
 ```ts
-// src/main.ts
-import { bootstrapApplication } from '@angular/platform-browser'
+// src/app/app.config.ts
+import {
+  ApplicationConfig,
+  provideBrowserGlobalErrorListeners
+} from '@angular/core'
 import { provideRouter } from '@angular/router'
-import { AppComponent } from './app/app.component'
-import { routes } from './app/app.routes'
+import { routes } from './app.routes'
 
-bootstrapApplication(AppComponent, {
-  providers: [provideRouter(routes)]
-})
+export const appConfig: ApplicationConfig = {
+  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes)]
+}
 ```
 
 ## Step 6: Call Your API
@@ -211,7 +213,58 @@ export class ApiService {
 
 If your backend validates the token's `audience`, pass your [API](../apis.md) identifier when creating the client (`createClient({ ..., audience: "https://api.myapp.com" })`) — and see [Validate Access Tokens](../validate-access-tokens.md) for the Express middleware on the other side.
 
-> **Optional:** to attach the token to every `HttpClient` request instead, register a functional [HTTP interceptor](https://angular.dev/guide/http/interceptors) that reads `AuthService.accessToken()` and sets the `Authorization` header. The `fetch` service above keeps the example dependency-free.
+### Optional: an `HttpClient` interceptor
+
+To attach the token to `HttpClient` requests instead, register a functional [HTTP interceptor](https://angular.dev/guide/http/interceptors). Attach it **only** to your API's origin, so the token never leaks to third-party hosts:
+
+```ts
+// src/app/auth.interceptor.ts
+import { HttpInterceptorFn } from '@angular/common/http'
+import { inject } from '@angular/core'
+import { from, switchMap } from 'rxjs'
+import { AuthService } from './auth.service'
+
+const apiOrigin = new URL('https://api.myapp.com').origin
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  if (new URL(req.url, window.location.href).origin !== apiOrigin) {
+    return next(req)
+  }
+
+  const auth = inject(AuthService)
+  return from(auth.accessToken()).pipe(
+    switchMap(token =>
+      next(
+        token
+          ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+          : req
+      )
+    )
+  )
+}
+```
+
+Register it in `app.config.ts`:
+
+```ts
+// src/app/app.config.ts
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors
+} from '@angular/common/http'
+import { authInterceptor } from './auth.interceptor'
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor]))
+  ]
+}
+```
+
+The `fetch` service above keeps the example dependency-free; the [example app](https://github.com/faablecloud/faableauth-examples/tree/main/angular) uses the interceptor, plus a route guard that sends signed-out users to the login.
 
 ---
 
@@ -242,3 +295,4 @@ By default they choose on the Universal Login screen among the [connections](../
 - **[Authorization Code Flow with PKCE](../oauth-flows/authorization-code.md)** — what the SDK does under the hood.
 - **[Validate Access Tokens](../validate-access-tokens.md)** — verify these tokens in your backend.
 - **[Connections](../connections.md)** — enable Google, GitHub, passwordless, and more.
+- **[`angular` example](https://github.com/faablecloud/faableauth-examples/tree/main/angular)** — the complete runnable app, with a route guard and the interceptor.
