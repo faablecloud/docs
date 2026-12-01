@@ -16,7 +16,9 @@ The one rule that governs everything: **the flow decides the order of screens; y
 
 ## The default flow
 
-Every account runs a flow already: the one compiled from its settings. Open **Auth → Login Flow** to see it.
+Every account runs a flow already: the one compiled from its settings. Open **Auth → Login → Flow** to see it.
+
+The graph keeps an entry for every kind of credential — password, email code, social, passkey — because each is a way into the flow. The viewer tells you which ones the login screen actually **offers**: an entry no login can take is dimmed and says why (no connection of that kind is enabled for the app, or passkey sign-in is off). The ones that are offered say through which connection, and on the account view, for which apps only. The branches follow the order your [Login Experience](login-experience.md) sets, and each node links to the page where its rule is set.
 
 With two-step verification on, a gate appears after the Actions with its three ways out; with the passkey offer on, an invitation hangs off the "nothing owed" path — and only there. Whoever just passed or enrolled a second factor is never offered a passkey on top. That rule is topology, not code: you can see it.
 
@@ -26,7 +28,7 @@ Nothing is stored for the default flow. Change a setting and the graph you see c
 
 Each client can run its own flow. The precedence is by whole graph: the client's flow if it has one, else the account's, else the compiled one — reflecting **that client's** overrides, so an admin app with `mfa_policy: required` compiles to a gated graph while the consumer app of the same tenant does not.
 
-On a client, **Login flow** says which graph it runs. **Customize for this client** gives it its own, starting from what it runs today.
+On a client, **Login flow** says which graph it runs. **Customize for this client** gives it its own, starting from what it runs today. A client that only uses the client credentials grant never shows a login screen, so it has no flow and is not listed.
 
 ## Nodes
 
@@ -84,8 +86,10 @@ Each can be negated.
 
 - **Validate** checks the draft against the rules a publish enforces and paints each problem on its node: exactly one start; every handle connected; nothing unreachable; no cycle without a condition; a second-factor gate on every path when the policy wants one; the passkey offer only with the offer on.
 - **Try this flow** opens a real login in a new tab that runs the **draft**, for your browser only, for ten minutes. Nothing is published.
-- **Publish** freezes the draft under its revision. New logins run it; logins already in flight finish on the revision they started. The previous revision goes to history.
-- **Roll back** makes a previous revision run again, without touching the draft.
+- **Publish** freezes the draft under its revision, after a confirmation that names who it reaches. New logins run it; logins already in flight finish on the revision they started. The previous revision goes to history.
+- **Roll back** makes a previous revision run again, without touching the draft. It asks first, too.
+
+A draft with unsaved changes is not lost by accident: switching to another flow, leaving the page or closing the tab asks first.
 
 ## Recipes
 
