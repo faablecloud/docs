@@ -1069,7 +1069,9 @@ claude mcp add --transport http faable https://mcp.faable.com/mcp \
 > [!NOTE]
 > An API key belongs to the project it was created in and only works there — it never reaches your other projects. Treat it like a password all the same: anyone holding it can act on that project. Revoke it in the dashboard and it stops working within 30 seconds.
 
-By default the server exposes **reads plus one deploy**:
+With an API key, the hosted server starts in [Code Mode](#code-mode): two tools, `search` and `execute`, instead of the catalog below, which keeps the agent's context small. Add `?mode=tools` to get the individual tools (`?mode=tools,write` with the writes). OAuth connections and the local server list the tools by default.
+
+The tools expose **reads plus one deploy** by default:
 
 | Tool                                                                         | What the agent can do                                                                                                        |
 | :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
@@ -1118,6 +1120,8 @@ return apps.data
 claude mcp add --transport http faable "https://mcp.faable.com/mcp?mode=code"   # hosted
 claude mcp add faable -- npx -y @faable/faable mcp --code                        # local
 ```
+
+It is the default on the hosted server with an API key. With OAuth (claude.ai, ChatGPT) and locally, ask for it as above.
 
 - Each `faable.*` call runs one CLI command with the connection's own credential and returns its `--json` output. Lists come as `{ object: 'list', data, has_more, next_cursor }`.
 - The same permissions as the tools apply: reads always, deploys unless `?readonly=1`, and the reversible writes only with `?mode=code,write` or an OAuth connection that allows them. Commands that delete are not on the object.
