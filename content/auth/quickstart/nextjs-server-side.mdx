@@ -31,8 +31,9 @@ cannot stop protected content from being rendered for an anonymous request.
 > is for a Next.js **app** that logs users in and calls APIs on their behalf.
 
 The server client works with Web `Request`/`Response`, so it is not tied to
-Next.js: the Astro, React Router and Remix examples use the same
-`createFaableAuth()`.
+Next.js: the Astro, React Router, Remix and SolidStart examples use the same
+`createFaableAuth()`. Outside Next.js, import it from `@faable/auth-js/server`
+(auth-js 3.11+), the same module under a framework-neutral name.
 
 Complete runnable example: [`nextjs-server-side`](https://github.com/faablecloud/faableauth-examples/tree/main/nextjs-server-side)
 
