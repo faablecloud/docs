@@ -49,10 +49,38 @@ If the build finds no web server — a `Procfile` with only a `worker:` line, or
 
 ### A web app and a worker from one repository
 
-A worker is a whole app, with one start command. If your project has both — an API and the consumer of its queue — run them as **two apps**: the web one as it is, and a second one switched to **Worker** whose start command runs the worker. Since [`faable.json`](build-requirements.mdx) lives at the repository root, give the worker its own start command in one of two ways:
+A worker is a whole app, with one start command. If your project has both — an API and the consumer of its queue — run them as **two apps** linked to the same repository: the web one as it is, and a second one switched to **Worker** whose start command runs the worker. Every push deploys both. Since [`faable.json`](build-requirements.mdx) lives at the repository root and applies to both apps, the worker needs another way to get its own start command.
 
-- a **separate repository** for the worker, or
-- the same repository with the worker in a subdirectory that has its own `package.json` (its `start` script runs the worker), set as the worker app's **Root Directory** from the repository menu of its app page (**Change root directory**, which overrides a `rootDir` in `faable.json` for that app only) — and no `startCommand` in a root `faable.json`, which would apply to both apps.
+#### When the worker shares the web app's code (Django + Celery, Rails-style jobs)
+
+Let **a variable** decide which process starts. The start command runs in a shell, so a small script can read a variable you set only on the worker app. For a Django project with Celery:
+
+```sh
+#!/bin/sh
+# start.sh — at the repository root
+if [ "$APP_PROCESS" = "worker" ]; then
+  exec celery -A mysite worker --loglevel=info --concurrency=2
+fi
+exec gunicorn mysite.wsgi:application --bind 0.0.0.0:$PORT
+```
+
+```json
+{ "startCommand": "sh start.sh" }
+```
+
+1. Add `start.sh` and the `faable.json` above (replace `mysite` with the package that holds `settings.py`), and pin `gunicorn` and `celery[redis]` in `requirements.txt` — with a custom start command, `gunicorn` is not added for you.
+2. Push. The existing app keeps serving the web process: it doesn't have `APP_PROCESS`.
+3. Create a second app from the same repository, set `APP_PROCESS=worker` on it, and switch it to **Worker** in the **Runs as** row.
+4. Set the variables both processes need on **both** apps: the broker URL (for example `CELERY_BROKER_URL`), the database and your Django settings.
+
+The same script works for any language — `node worker.js` instead of `npm run start`, `python consumer.py` instead of `uvicorn` — and for more than two processes. Celery starts one child process per CPU by default; `--concurrency` keeps its memory, and the [compute hours](#compute-hours) it uses, predictable. You don't need `celery beat` for periodic jobs: a [scheduled task](scheduled-tasks.md) runs a management command on a cron expression, even while the web app sleeps.
+
+#### When the worker is self-contained
+
+If the worker doesn't import the web app's code, it can live on its own:
+
+- a **separate repository**, or
+- a **subdirectory** with its own manifest and start command — a `package.json` whose `start` script runs the worker, or a `requirements.txt` with a `Procfile` `worker:` line — set as the worker app's **Root Directory** from the repository menu of its app page (**Change root directory**, which overrides a `rootDir` in `faable.json` for that app only). Only that subdirectory is deployed, so it can't import code from outside it. Don't put a `startCommand` in a root `faable.json`: it would apply to both apps.
 
 Set the variables each app needs on each of them.
 

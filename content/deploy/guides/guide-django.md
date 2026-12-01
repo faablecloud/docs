@@ -160,7 +160,18 @@ The task runs with the code and variables of your live deployment — the same d
 ## Background jobs and cron
 
 - **Periodic management commands** — a nightly report, a cleanup, a digest email: add a [schedule](../scheduled-tasks.md) that runs one, for example `faable deploy schedule add --cron "0 7 * * *" -- python manage.py send_digest`. Schedules fire even while the app sleeps, at most every 5 minutes.
-- **Celery or another queue consumer**: run it as a [worker](../always-on-and-workers.md#workers) — a second app from the same repository, switched to **Worker** in the **Runs as** row, whose start command runs the consumer (for example `celery -A <your_project> worker`). See [A web app and a worker from one repository](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository) for how to give it its own start command, and set the variables it needs (broker URL, database) on it too.
+- **Celery or another queue consumer**: run it as a [worker](../always-on-and-workers.md#workers) — a second app from the same repository, switched to **Worker** in the **Runs as** row. Both apps deploy the same code, so a variable set only on the worker picks which process starts:
+
+  ```sh
+  #!/bin/sh
+  # start.sh — at the repository root
+  if [ "$APP_PROCESS" = "worker" ]; then
+    exec celery -A <your_project> worker --loglevel=info --concurrency=2
+  fi
+  exec gunicorn <your_project>.wsgi:application --bind 0.0.0.0:$PORT
+  ```
+
+  Declare it with `{ "startCommand": "sh start.sh" }` in `faable.json`, pin `gunicorn` and `celery[redis]` in `requirements.txt` (with a custom start command `gunicorn` isn't added for you), and set `APP_PROCESS=worker` on the worker app. Faable doesn't host Redis: use a Redis provider with an EU region and set its URL (for example `CELERY_BROKER_URL`) on **both** apps, along with the database. The steps are in [A web app and a worker from one repository](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository).
 
 Both are available on **Hobby and Pro**.
 
@@ -207,7 +218,7 @@ No, by design — automatic migrations on every deploy risk irreversible schema 
 
 ### Can I use Celery or background workers?
 
-Yes, on Hobby and Pro. Run the Celery worker as a second app from the same repository switched to **Worker**: it has no URL, never sleeps and runs its own start command, such as `celery -A <your_project> worker`. For periodic jobs you don't need Celery beat — a scheduled task can run `python manage.py <command>` on a cron expression, even while the web app sleeps.
+Yes, on Hobby and Pro. Run the Celery worker as a second app from the same repository switched to **Worker**: it has no URL and never sleeps. A start script that runs `celery -A <your_project> worker` when a variable such as `APP_PROCESS=worker` is set — and gunicorn otherwise — lets both apps share one repository and one `faable.json`. For periodic jobs you don't need Celery beat — a scheduled task can run `python manage.py <command>` on a cron expression, even while the web app sleeps.
 
 ### Does Faable provide a database for Django?
 
