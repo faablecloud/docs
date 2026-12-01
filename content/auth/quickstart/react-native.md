@@ -78,14 +78,15 @@ EXPO_PUBLIC_FAABLE_AUTH_AUDIENCE=
 Install **Faable Auth** and the Expo modules it needs. `npx expo install` picks the versions that match your Expo SDK.
 
 ```bash
-npx expo install @faable/auth-js @faable/auth-helpers-react expo-auth-session expo-web-browser expo-crypto react-native-url-polyfill @react-native-async-storage/async-storage
+npx expo install @faable/auth-js @faable/auth-helpers-react expo-web-browser expo-crypto expo-linking react-native-url-polyfill @react-native-async-storage/async-storage
 ```
 
-Create `src/lib/auth.ts` with an instance of the client that will be shared across the entire application. On iOS and Android the session lives in `AsyncStorage`.
+Create `src/lib/auth.ts` with an instance of the client that will be shared across the entire application. On iOS and Android the session lives in `AsyncStorage`, and the PKCE challenge is made with `expo-crypto`: Hermes has no `crypto.subtle`. This needs `@faable/auth-js` 3.12.1 or later.
 
 ```tsx
 import { createClient } from '@faable/auth-js'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import * as Crypto from 'expo-crypto'
 import { AppState, Platform } from 'react-native'
 import 'react-native-url-polyfill/auto'
 
@@ -94,19 +95,25 @@ export const clientId = process.env.EXPO_PUBLIC_FAABLE_AUTH_CLIENT_ID!
 export const audience =
   process.env.EXPO_PUBLIC_FAABLE_AUTH_AUDIENCE || undefined
 
+const native = Platform.OS !== 'web'
+
 export const auth = createClient({
   domain: issuer,
   clientId,
   audience,
-  storage: Platform.OS === 'web' ? undefined : AsyncStorage
+  storage: native ? AsyncStorage : undefined,
+  crypto: native
+    ? { getRandomValues: Crypto.getRandomValues, digest: Crypto.digest }
+    : undefined
 })
 
 // Outside a browser the SDK refreshes the token on a timer. JS timers are
-// paused while the app is in the background, so restart it (which also runs
-// a check right away) when the app comes back to the foreground.
-if (Platform.OS !== 'web') {
+// paused while the app is in the background, so stop it there and restart it
+// (which also runs a check right away) when the app comes back.
+if (native) {
   AppState.addEventListener('change', state => {
     if (state === 'active') auth.startAutoRefresh()
+    else auth.stopAutoRefresh()
   })
 }
 
@@ -117,74 +124,35 @@ export const signOut = () => auth.signOut()
 
 ## 🔐 Sign in with PKCE
 
-New tenants have [OAuth 2.1](../oauth-2-1.mdx) enabled, which only allows the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.mdx). `@faable/auth-js` can't run the PKCE round trip outside a browser yet, so on iOS and Android `expo-auth-session` does it: it opens `/authorize` in the system browser with an S256 challenge, catches the redirect back to the app, and exchanges the code at `/oauth/token`. The tokens are then handed to the Faable client with `setSession`, which stores them and keeps them refreshed.
+New tenants have [OAuth 2.1](../oauth-2-1.mdx) enabled, which only allows the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.mdx). The SDK runs it: `auth.signIn({ skipBrowserRedirect: true })` returns the `/authorize` URL with an S256 challenge and keeps the verifier in `AsyncStorage`, `expo-web-browser` opens it in the system browser and catches the redirect back to the app, and `auth.exchangeCodeForSession()` trades the code for a session, which the SDK stores and keeps refreshed.
 
 Create `src/lib/sign-in.ts`:
 
 ```tsx
-import * as AuthSession from 'expo-auth-session'
+import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
-import { audience, auth, clientId, issuer } from './auth'
-
-WebBrowser.maybeCompleteAuthSession() // Required for web only
+import { auth } from './auth'
 
 /** `faableloginexpo://callback` in a dev or store build, `exp://<host>:8081/--/callback` in Expo Go. */
-export const redirectUri = AuthSession.makeRedirectUri({
-  scheme: 'faableloginexpo',
-  path: 'callback'
+export const redirectUri = Linking.createURL('callback', {
+  scheme: 'faableloginexpo'
 })
-
-const discovery: AuthSession.DiscoveryDocument = {
-  authorizationEndpoint: `${issuer}/authorize`,
-  tokenEndpoint: `${issuer}/oauth/token`
-}
 
 export async function signIn(
   options: { connectionId?: string } = {}
 ): Promise<void> {
-  const extraParams: Record<string, string> = {}
-  if (audience) extraParams.audience = audience
-  if (options.connectionId) extraParams.connection_id = options.connectionId
-
-  const request = new AuthSession.AuthRequest({
-    clientId,
-    redirectUri,
-    responseType: AuthSession.ResponseType.Code,
-    scopes: ['openid', 'profile', 'email'],
-    usePKCE: true, // S256 code challenge
-    extraParams
-  })
-
-  const result = await request.promptAsync(discovery)
-  if (result.type === 'cancel' || result.type === 'dismiss') return
-  if (result.type === 'error') {
-    throw new Error(
-      result.params.error_description || result.params.error || 'Sign-in failed'
-    )
-  }
-  if (result.type !== 'success')
-    throw new Error(`Sign-in ended with "${result.type}"`)
-
-  const tokens = await AuthSession.exchangeCodeAsync(
-    {
-      clientId,
-      code: result.params.code,
-      redirectUri,
-      extraParams: {
-        code_verifier: request.codeVerifier!,
-        ...(audience ? { audience } : {})
-      }
-    },
-    discovery
-  )
-  if (!tokens.refreshToken)
-    throw new Error('The token response has no refresh_token')
-
-  const { error } = await auth.setSession({
-    access_token: tokens.accessToken,
-    refresh_token: tokens.refreshToken
+  const { data, error } = await auth.signIn({
+    redirectTo: redirectUri,
+    connection_id: options.connectionId,
+    skipBrowserRedirect: true
   })
   if (error) throw error
+
+  const result = await WebBrowser.openAuthSessionAsync(data.url!, redirectUri)
+  if (result.type !== 'success') return // cancelled or dismissed
+
+  const { error: exchangeError } = await auth.exchangeCodeForSession(result.url)
+  if (exchangeError) throw exchangeError
 }
 ```
 
