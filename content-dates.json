@@ -133,7 +133,7 @@
   },
   "content/auth/guides/mcp-authorization.mdx": {
     "published": "2026-10-11T13:11:17+02:00",
-    "modified": "2026-11-30T22:04:46.823Z"
+    "modified": "2026-12-01T09:36:49.017Z"
   },
   "content/auth/guides/migrate-from-auth0.mdx": {
     "published": "2026-06-27T13:49:17+02:00",
@@ -209,7 +209,7 @@
   },
   "content/auth/oauth-2-1.mdx": {
     "published": "2026-10-29T20:50:22.813Z",
-    "modified": "2026-12-01T08:54:34.975Z"
+    "modified": "2026-12-01T09:36:49.017Z"
   },
   "content/auth/oauth-flows/authorization-code.mdx": {
     "modified": "2026-10-15T23:29:28+02:00",

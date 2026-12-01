@@ -83,7 +83,7 @@ Turn it on, sign in once with each app, and watch your [logs](logs.md) for faile
 
 ## What the setting doesn't change yet
 
-OAuth 2.1 asks that a refresh token held by a public client be **single-use** or bound to that client. Faable Auth **rotates** the refresh token on every refresh — each response carries a new one, see [Refresh Token](oauth-flows/refresh-token.mdx). For clients that go through a consent screen (dynamic registration and Client ID Metadata Documents) a refresh token is also **single-use**: presenting one that was already rotated revokes the connection. For every other client, a rotated refresh token isn't revoked yet. Making that the rule for every client is the next step; until then, always store the newest refresh token and discard the previous one.
+OAuth 2.1 asks that a refresh token held by a public client be **single-use** or bound to that client. Faable Auth **rotates** the refresh token on every refresh — each response carries a new one, see [Refresh Token](oauth-flows/refresh-token.mdx). For clients that go through a consent screen (dynamic registration and Client ID Metadata Documents) a refresh token is also **single-use**: presenting one that was already rotated revokes the connection, except within 30 seconds of its first use, when it gets back the same response (so two concurrent refreshes don't log the user out). For every other client, a rotated refresh token isn't revoked yet. Making that the rule for every client is the next step; until then, always store the newest refresh token and discard the previous one.
 
 ## Related
 

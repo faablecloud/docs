@@ -85,7 +85,7 @@ Your discovery document now advertises `registration_endpoint`. What keeps an op
 - **The user always sees a consent screen** before the client gets a token — even when they're already signed in. It names the client, shows the host it will send the user back to (and warns when that's only `localhost`), and lists the permissions it asked for in your words.
 - **PKCE is mandatory.** A request without a `code_challenge` is rejected.
 - **Public clients get no secret.** MCP clients register as `token_endpoint_auth_method: none` and prove themselves with PKCE.
-- **Refresh tokens are single-use.** Presenting one that was already rotated revokes the whole connection, so a stolen refresh token stops working for both holders.
+- **Refresh tokens are single-use.** Presenting one that was already rotated revokes the whole connection, so a stolen refresh token stops working for both holders. A client that refreshes from two requests at once isn't punished for it: for 30 seconds after the first use, the same token gets back the same response, with no new tokens issued.
 - **Registrations are rate-limited** per IP address.
 
 **Client ID Metadata Documents** are the other way the spec lets a client identify itself, and the one it recommends: the client's `client_id` is an HTTPS URL that serves its name and redirect URIs, so there's no registration call at all. Turn them on alongside registration — clients that support them stop registering, and the rest keep using registration:
