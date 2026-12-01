@@ -1,7 +1,7 @@
 ---
 schema: faq
 title: Deploy a Django App
-description: Deploy a Django application to Faable Deploy from GitHub. Zero-config gunicorn start command, static files with WhiteNoise, environment variables, migrations, and European hosting with a built-in WAF.
+description: Deploy a Django application to Faable Deploy from GitHub. Zero-config gunicorn start command, static files with WhiteNoise, a managed Postgres database, migrations as one-off tasks, cron schedules and Celery workers, and European hosting with a built-in WAF.
 rank: high
 ---
 
@@ -40,6 +40,7 @@ Django>=5.0
 gunicorn
 whitenoise
 psycopg[binary]   # if you use PostgreSQL
+dj-database-url   # reads the database URL from the environment
 ```
 
 ### 2. Allowed hosts and CSRF
@@ -109,6 +110,25 @@ DEBUG = os.environ.get("DEBUG", "0") == "1"
 faable deploy secrets set SECRET_KEY=$(python -c "import secrets;print(secrets.token_urlsafe(50))")
 ```
 
+### 5. Database
+
+Django's default `DATABASES` setting points at `db.sqlite3`, a file next to your code. On Faable the app's disk is ephemeral: **that file is lost on every redeploy, restart, or when the app wakes from sleep** ([why](databases.md#why-files-dont-survive)). Use a database that lives outside the app:
+
+- **On Hobby and Pro**, create a [Faable managed database](databases.md#option-1-a-faable-managed-database--postgres-or-mariadb) — PostgreSQL — in **Deploy › Databases**, pick this app, and redeploy. The app receives `FAABLE_DATABASE_URL`, with TLS already configured:
+
+  ```python
+  # settings.py
+  import dj_database_url
+
+  DATABASES = {"default": dj_database_url.parse(os.environ["FAABLE_DATABASE_URL"])}
+  ```
+
+- **On Free**, point `DATABASE_URL` at an external PostgreSQL (for example [Neon](databases.md#option-2-neon--serverless-postgres-with-a-free-tier), with a free tier and EU regions) and set it as a secret:
+
+  ```python
+  DATABASES = {"default": dj_database_url.config(default=os.environ["DATABASE_URL"])}
+  ```
+
 ## Deploy
 
 From the dashboard — the normal path:
@@ -129,13 +149,24 @@ Your app is live at `https://<app>.faable.link` with automatic SSL and the [WAF]
 
 ## Database migrations
 
-Migrations are **not** run automatically — an automatic migration on every deploy is a good way to lose data. Run them explicitly when a release needs them, from your machine against the production database:
+Migrations are **not** run automatically — an automatic migration on every deploy is a good way to lose data. Run them explicitly when a release needs them, as a one-off [task](../scheduled-tasks.md#from-the-cli) from your project directory:
 
 ```bash
-DATABASE_URL=<your production url> python manage.py migrate
+faable deploy run -- python manage.py migrate
 ```
 
-Faable Deploy does not provide a managed database; point `DATABASE_URL` at your own PostgreSQL (any EU provider) and set it as a secret.
+The task runs with the code and variables of your live deployment — the same database the app uses — waits for the command and prints its output. Tasks are available on **Hobby and Pro**; on Free, run `migrate` from your machine with `DATABASE_URL` pointing at your production database.
+
+## Background jobs and cron
+
+- **Periodic management commands** — a nightly report, a cleanup, a digest email: add a [schedule](../scheduled-tasks.md) that runs one, for example `faable deploy schedule add --cron "0 7 * * *" -- python manage.py send_digest`. Schedules fire even while the app sleeps, at most every 5 minutes.
+- **Celery or another queue consumer**: run it as a [worker](../always-on-and-workers.md#workers) — a second app from the same repository, switched to **Worker** in the **Runs as** row, whose start command runs the consumer (for example `celery -A <your_project> worker`). See [A web app and a worker from one repository](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository) for how to give it its own start command, and set the variables it needs (broker URL, database) on it too.
+
+Both are available on **Hobby and Pro**.
+
+## Workers and memory
+
+The generated start command runs a single gunicorn worker, which is the right default: each worker loads your whole app. On the Free plan (512 MB) an app runs **at most one worker** — a start command with `--workers 2 --threads 4` is run as `--workers 1 --threads 8`. See [Workers and memory](../runtime.md#workers-and-memory).
 
 ## Choosing the Python version
 
@@ -172,16 +203,21 @@ You don't have to: Faable runs it at build time, after installing your dependenc
 
 ### Does Faable run my Django migrations automatically?
 
-No, by design — automatic migrations on every deploy risk irreversible schema changes. Run `python manage.py migrate` explicitly against your production `DATABASE_URL` when a release needs it.
+No, by design — automatic migrations on every deploy risk irreversible schema changes. Run them explicitly when a release needs them, as a one-off task: `faable deploy run -- python manage.py migrate` (Hobby and Pro).
 
 ### Can I use Celery or background workers?
 
-Faable Deploy runs **web services** — a process that serves HTTP on `$PORT`. A separate worker process type isn't supported today, so background jobs need an external runner or an in-process scheduler.
+Yes, on Hobby and Pro. Run the Celery worker as a second app from the same repository switched to **Worker**: it has no URL, never sleeps and runs its own start command, such as `celery -A <your_project> worker`. For periodic jobs you don't need Celery beat — a scheduled task can run `python manage.py <command>` on a cron expression, even while the web app sleeps.
+
+### Does Faable provide a database for Django?
+
+Yes, on Hobby and Pro: a managed PostgreSQL in the EU, whose connection reaches the app as `FAABLE_DATABASE_URL`. On Free, use an external PostgreSQL such as Neon. Don't rely on the default `db.sqlite3` — the app's disk is ephemeral and the file is lost on every redeploy or wake-up.
 
 ## Related
 
 - [What the Builder Expects](../build-requirements.mdx) — full detection and start-command rules
 - [Deploy a WhatsApp Bot](guide-whatsapp-bot.md) · [Deploy a Telegram Bot](guide-telegram-bot.md) — webhook bots on this stack
 - [Deploy Next.js](guide-next.md) · [Deploy FastAPI](guide-fastapi.md) · [Deploy Flask](guide-flask.md) · [Deploy Node.js Express](guide-express.md)
+- [Databases & SQLite](databases.md) · [Scheduled tasks](../scheduled-tasks.md) · [Always on and background workers](../always-on-and-workers.md)
 - [Environment & Releases](../environment.mdx) · [Custom domains](../domains/custom-domain.md) · [WAF](../security-waf.md)
 - [Add authentication to your app](../../auth/get-started.md) — Faable Auth is included in the same subscription
