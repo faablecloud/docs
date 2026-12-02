@@ -73,7 +73,7 @@ A stable n8n release, pinned and tested by Faable. Faable moves it to newer rele
 
 ### Does anything happen during an update?
 
-The new version starts before the old one stops, so for a few seconds both run. A schedule that fires in those seconds can run twice. Make workflows that must not run twice idempotent, or schedule them away from the hour mark.
+The old version stops before the new one starts, so two copies never run at once and a schedule never fires twice. n8n is unavailable while the new version starts: a webhook call in that gap gets an error, and most senders retry it. n8n does not catch up on a schedule that was due while it was down, so a workflow that must not miss a run should pick up anything left over on its next one.
 
 ### Can I bring back an n8n I uninstalled?
 
