@@ -1,11 +1,34 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { usePathname } from 'next/navigation'
 import { hasSessionHint } from '@faable/auth-js/session-hint'
 import posthog from 'posthog-js'
 
 const REGISTER_URL =
   'https://dashboard.faable.com/account/register?utm_source=docs&utm_medium=referral&utm_content=docs_navbar_cta'
+// An integration guide says what the reader came to do, so the dashboard's
+// first-run can lead with that integration's path instead of a framework
+// picker that has nothing for it (arch §606: a WordPress reader built by hand
+// the client that the plugin's Connect would have made). The dashboard stores
+// `integration` at register (lib/onboarding/productIntent.ts).
+const INTEGRATIONS = [
+  {
+    path: '/auth/integrations/wordpress',
+    intent: 'auth',
+    integration: 'wordpress'
+  }
+]
+
+export const registerUrlFor = pathname => {
+  // usePathname() leaves out the basePath; the check tolerates either.
+  const match = INTEGRATIONS.find(i =>
+    pathname?.replace(/^\/docs/, '').startsWith(i.path)
+  )
+  if (!match) return REGISTER_URL
+  return `${REGISTER_URL}&intent=${match.intent}&integration=${match.integration}`
+}
+
 const DASHBOARD_URL =
   'https://dashboard.faable.com?utm_source=docs&utm_medium=referral&utm_content=docs_navbar_avatar'
 
@@ -120,9 +143,15 @@ const avatarStyle = {
  */
 export function NavbarCta() {
   const session = useDashboardSession()
+  const pathname = usePathname()
   if (!session)
     return (
-      <a href={REGISTER_URL} target="_blank" rel="noopener" style={ctaStyle}>
+      <a
+        href={registerUrlFor(pathname)}
+        target="_blank"
+        rel="noopener"
+        style={ctaStyle}
+      >
         Start free
       </a>
     )
