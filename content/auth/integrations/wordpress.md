@@ -8,7 +8,7 @@ rank: high
 
 The Faable Auth plugin makes a WordPress site an OpenID Connect client of your Faable Auth tenant. `wp-login.php` shows a **Log in with Faable** button instead of the username and password form, and who can get in, and as what, is decided by the roles your users have in Faable Auth.
 
-Your editors and administrators sign in with the same account they use in the rest of your product, with the social logins, passkeys and two-step verification your tenant already offers, and every login lands in the same [audit log](../logs.md).
+Your editors and administrators sign in with the same account they use in the rest of your product, with the sign-in methods your tenant already offers (social logins, and on paid plans two-step verification and passkeys), and every login is recorded in your tenant's [logs](../logs.md).
 
 ## What the plugin does
 
@@ -20,7 +20,13 @@ Your editors and administrators sign in with the same account they use in the re
 - **Headless front-ends.** The REST API accepts Faable Auth machine-to-machine (`client_credentials`) tokens instead of Basic Auth with an Application Password.
 - **Emergency access** from day one, in case Faable Auth cannot be reached.
 
-It works with any Faable Auth plan, including Free. WordPress 6.4 or later and PHP 8.1 or later. Multisite is not supported in this version.
+WordPress 6.4 or later and PHP 8.1 or later. Multisite is not supported in this version.
+
+**Plans.** The plugin works on every Faable Auth plan, including Free. What your users can sign in with depends on your tenant's plan ([Pricing](../pricing.mdx)):
+
+- **Free:** password and social logins, roles, up to 15,000 monthly active users, and 100 machine-to-machine tokens a month per project, as a hard cap. The role sync uses about one token a day per site, so one site fits comfortably; more sites and [headless front-ends](#headless-front-ends-rest-api) share the same 100.
+- **Hobby:** adds two-step verification, passwordless login by code or magic link, and unlimited users. Machine-to-machine tokens above 100 a month are billed instead of refused.
+- **Pro:** adds passkeys as the sign-in method, audit logs and a custom domain for your login.
 
 The plugin is free, GPL-licensed and listed in the WordPress.org plugin directory: [wordpress.org/plugins/faable-auth](https://wordpress.org/plugins/faable-auth/).
 
@@ -48,25 +54,44 @@ Who can get in, and with which role, is managed there: invite a user to the tena
 
 ### Self-hosted WordPress
 
-In wp-admin, go to **Plugins → Add New**, search for **Faable Auth**, then install and activate it. You can also download it from [its page in the directory](https://wordpress.org/plugins/faable-auth/) and upload the zip, or use WP-CLI:
+You start in your WordPress admin, not in the Faable dashboard. **Do not create a client in the dashboard yourself**: the plugin's **Connect with Faable** button creates it for you, with the right redirect URI and permissions, and sets up the roles.
 
-```bash
-wp plugin install faable-auth --activate
-```
+What you need in Faable first: a project with an Auth tenant, and at least one [connection](../connections.md) in that tenant (how your users sign in: email and password, Google…). A new tenant has none, and without one nobody can log in.
 
-Until the site is connected, the normal WordPress login stays on, so the administrator who connects it can still log in. Updates arrive through the normal WordPress plugin updates.
+1. **Install the plugin.** In wp-admin, go to **Plugins → Add New**, search for **Faable Auth**, then install and activate it. You can also download it from [its page in the directory](https://wordpress.org/plugins/faable-auth/) and upload the zip, or use WP-CLI:
 
-**Connect with Faable (recommended).** Go to Settings → Faable Auth and press **Connect with Faable**. You log in to Faable, pick the project and the Auth tenant, and the dashboard creates the site's client and sends you back connected. From then on, the site signs in with Faable only.
+   ```bash
+   wp plugin install faable-auth --activate
+   ```
 
-Create the roles your users need in the tenant (see [Roles](#roles)) and give yourself `administrator` **before** you log out, or your next login will be refused. If that happens, use [emergency access](#emergency-access).
+   Until the site is connected, the normal WordPress login stays on, so you can still log in to finish the setup.
 
-**Manual configuration.** If you cannot use Connect, create a regular web [client](../clients.md) in your tenant, register this redirect URI on it (the settings page shows the exact value for your site):
+2. **Connect.** Go to **Settings → Faable Auth** and press **Connect with Faable**. You log in to Faable, pick the project and the Auth tenant, and the dashboard:
 
-```text
-https://<your-site>/wp-login.php?faable-auth=callback
-```
+   - creates the site's client (redirect URI, logout URLs and the `read:rolemembers` scope the role sync needs);
+   - creates the roles `administrator`, `editor`, `author`, `contributor` and `subscriber` in the tenant, if they do not exist;
+   - gives `administrator` to the tenant user with your email, inviting it if it does not exist yet.
 
-and fill the **Manual configuration** section of the settings page:
+   It then sends you back to WordPress connected. From then on, the site signs in with Faable only.
+
+3. **Check you can log in** in a private window before you close your current session. To let other people in, invite them to the tenant and give them one of the roles (see [Roles](#roles)). If you get locked out, use [emergency access](#emergency-access).
+
+Updates arrive through the normal WordPress plugin updates.
+
+#### Manual configuration (without Connect)
+
+Use this only if you cannot use Connect, or if you manage the configuration as code. You do by hand what Connect does for you:
+
+1. Make sure the tenant has at least one [connection](../connections.md).
+2. Create a regular web [client](../clients.md) and register this redirect URI on it (the settings page shows the exact value for your site):
+
+   ```text
+   https://<your-site>/wp-login.php?faable-auth=callback
+   ```
+
+3. Give the client the Management API scope `read:rolemembers`, so the plugin can read your users' roles (see [where the roles are read from](#roles)).
+4. Create the [roles](#roles) your users need, at least `administrator`, and give it to yourself.
+5. Fill the **Manual configuration** section of the settings page:
 
 | Field         | Value                                                                                                                |
 | ------------- | -------------------------------------------------------------------------------------------------------------------- |
