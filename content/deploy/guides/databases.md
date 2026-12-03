@@ -64,6 +64,18 @@ datasource db {
 
 The price is the same for both engines. The database is backed up every day, and from its page you can back it up, restore it, export it and import a dump. A Postgres query is cancelled after 30 seconds: raise it for one session with `SET statement_timeout`. When you delete the app, the database is kept for 30 days before it goes. See [pricing](../pricing.mdx).
 
+### Redis, a broker for background jobs
+
+On **Hobby and Pro**, Faable also gives an app a managed **Redis** — the queue that Celery, BullMQ or RQ workers take jobs from. It is a slot of its own: an app can have its SQL database **and** a Redis.
+
+1. **Deploy › Databases › Create database**, engine **Redis**, and pick the web app.
+2. Share it with the worker: on the Redis's page, **Used by › Add app**.
+3. Both apps get `FAABLE_REDIS_URL` (and `FAABLE_REDIS_HOST`, `FAABLE_REDIS_PORT`, `FAABLE_REDIS_PASSWORD`) and restart with them.
+
+From the CLI: `faable deploy databases create -a <web> --engine redis` and `faable deploy databases link -a <worker> --from <web> --engine redis`. Celery, BullMQ and RQ take the URL as it is; with Celery, also set the [reconnect settings](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository) so the web process recovers when the Redis restarts.
+
+There is no tier: a Redis counts in the project's [compute hours](../always-on-and-workers.md#compute-hours) by the memory it really uses — a 50 MB queue running all month is about 36 GiB-hours. It never sleeps, it survives restarts (written to disk every second), and when it is full it refuses new jobs instead of dropping queued ones. It is a queue and a cache, not a store: there are no backups. Only the apps that use it can reach it.
+
 ## Option 2: Neon — serverless Postgres, with a free tier
 
 [Neon](https://neon.tech) is managed PostgreSQL with a generous free tier and EU regions (Frankfurt, and others). Postgres is the boring, correct choice for members, orders, and anything relational — and every framework speaks it.
@@ -163,7 +175,7 @@ Not for apps deployed from your repository: their filesystem is ephemeral by des
 
 ### Which database providers work with Faable?
 
-Faable's own [managed Postgres and MariaDB](#option-1-a-faable-managed-database--postgres-or-mariadb) on Hobby and Pro, and any database reachable over the network: managed Postgres or MySQL, hosted SQLite/libSQL, MongoDB Atlas, Redis providers. For European hosting end to end, pick a provider with EU regions — Neon and Turso both offer them — and put the connection string in a [secret](../runtime.md).
+Faable's own [managed Postgres and MariaDB](#option-1-a-faable-managed-database--postgres-or-mariadb) and [Redis](#redis-a-broker-for-background-jobs) on Hobby and Pro, and any database reachable over the network: managed Postgres or MySQL, hosted SQLite/libSQL, MongoDB Atlas, Redis providers. For European hosting end to end, pick a provider with EU regions — Neon and Turso both offer them — and put the connection string in a [secret](../runtime.md).
 
 ### Do I need to change my code to use Turso instead of local SQLite?
 

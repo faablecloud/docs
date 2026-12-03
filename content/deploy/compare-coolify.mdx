@@ -24,7 +24,7 @@ rank: high
 | Pull-request previews                     | ❌                                                                                                       | ✅                                                                                      |
 | Built-in Web Application Firewall         | ✅ edge firewall, every plan                                                                             | ❌ bring your own                                                                       |
 | Bundled identity / auth (OAuth 2.0, OIDC) | ✅ [Faable Auth](../auth/get-started.md), 15,000 MAU free                                                | ❌                                                                                      |
-| Databases and persistent volumes          | ⚠️ managed Postgres and MariaDB on Hobby and Pro; volumes for catalogue apps ([WordPress](guides/guide-wordpress.md)) | ✅ one-click Postgres, MySQL, Redis… with persistent storage                            |
+| Databases and persistent volumes          | ⚠️ managed Postgres, MariaDB and Redis on Hobby and Pro; volumes for catalogue apps ([WordPress](guides/guide-wordpress.md)) | ✅ one-click Postgres, MySQL, Redis… with persistent storage                            |
 | One-click services                        | ❌                                                                                                       | ✅ 360+ (n8n, Plausible, Umami…)                                                        |
 | Backups of your app data                  | Nothing stateful to back up on our side                                                                  | Yours to configure — Coolify Cloud backs up only its own control plane                  |
 | Support                                   | Email from platform engineers on Hobby and Pro                                                           | Community, plus limited email support on Cloud                                          |
@@ -55,7 +55,7 @@ Faable is a European company and your apps and data are hosted in the EU, with h
 ## When Coolify might fit better
 
 - **You must run on your own servers** — full control, an on-premises mandate or an air-gapped network — and have someone whose job is to operate them.
-- **You need databases or persistent volumes next to your app.** Coolify runs Postgres, MySQL, Redis and the rest with persistent storage; on Faable your own apps are stateless, with a managed Postgres or MariaDB on Hobby and Pro or an external [database](guides/databases.md), and only catalogue apps such as [WordPress](guides/guide-wordpress.md) get a volume.
+- **You need databases or persistent volumes next to your app.** Coolify runs Postgres, MySQL, Redis and the rest with persistent storage; on Faable your own apps are stateless, with a managed Postgres, MariaDB or Redis on Hobby and Pro or an external [database](guides/databases.md), and only catalogue apps such as [WordPress](guides/guide-wordpress.md) get a volume.
 - **You want one-click self-hosted services** like n8n, Plausible or Umami, or **pull-request preview environments**.
 
 ## Related

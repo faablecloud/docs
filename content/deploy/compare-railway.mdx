@@ -25,7 +25,7 @@ rank: high
 | Idle apps                          | Sleep and wake in a few seconds; Always on on Hobby and Pro                                              | Optional "Serverless" mode stops idle services                 |
 | Built-in Web Application Firewall  | ✅ managed rulesets + your own rules, every plan                                                         | ❌                                                             |
 | Bundled identity (OAuth 2.0, OIDC) | ✅ [Faable Auth](../auth/get-started.md), 15,000 MAU free                                                | ❌ a second vendor                                             |
-| Databases and persistent volumes   | ⚠️ managed Postgres and MariaDB on Hobby and Pro; volumes for catalogue apps ([WordPress](guides/guide-wordpress.md)) | ✅ Postgres, MySQL, Redis and others, with volumes             |
+| Databases and persistent volumes   | ⚠️ managed Postgres, MariaDB and Redis on Hobby and Pro; volumes for catalogue apps ([WordPress](guides/guide-wordpress.md)) | ✅ Postgres, MySQL, Redis and others, with volumes             |
 | Company and infrastructure         | 🇪🇺 European                                                                                              | US company, EU region available                                |
 | Currency                           | EUR                                                                                                      | USD                                                            |
 
@@ -51,7 +51,7 @@ Picking a European region on a US platform keeps your data's location in Europe.
 
 ## When Railway might fit better
 
-- **You want databases next to your app from the same provider.** Railway runs Postgres, MySQL, Redis and others with persistent volumes on the same canvas. On Faable your own apps are stateless and use a managed Postgres or MariaDB (Hobby and Pro) or an external [database](guides/databases.md) such as Neon or Turso; only catalogue apps such as [WordPress](guides/guide-wordpress.md) get a volume.
+- **You want databases next to your app from the same provider.** Railway runs Postgres, MySQL, Redis and others with persistent volumes on the same canvas. On Faable your own apps are stateless and use a managed Postgres, MariaDB or Redis (Hobby and Pro) or an external [database](guides/databases.md) such as Neon or Turso; only catalogue apps such as [WordPress](guides/guide-wordpress.md) get a volume.
 - **You like assembling services visually** and want pure usage-based billing that scales down to cents.
 - **You need very large instances.** Railway Pro goes up to 1,000 vCPU and 1 TB per service; Faable's largest instance is 6 vCPU · 6 GB, on request.
 

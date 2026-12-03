@@ -173,7 +173,7 @@ The task runs with the code and variables of your live deployment — the same d
   exec gunicorn <your_project>.wsgi:application --bind 0.0.0.0:$PORT
   ```
 
-  Declare it with `{ "startCommand": "sh start.sh" }` in `faable.json`, pin `gunicorn` and `celery[redis]` in `requirements.txt` (with a custom start command `gunicorn` isn't added for you), and set `APP_PROCESS=worker` on the worker app. Faable doesn't host Redis: use a Redis provider with an EU region and set its URL (for example `CELERY_BROKER_URL`) on **both** apps. The [managed Postgres](#5-database) is shared with the worker from the database's page (**Used by › Add app**): the worker gets the same `FAABLE_DATABASE_URL`. The steps are in [A web app and a worker from one repository](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository).
+  Declare it with `{ "startCommand": "sh start.sh" }` in `faable.json`, pin `gunicorn` and `celery[redis]` in `requirements.txt` (with a custom start command `gunicorn` isn't added for you), and set `APP_PROCESS=worker` on the worker app. For the broker, give the web app a [managed Redis](databases.md#redis-a-broker-for-background-jobs) (**Deploy › Databases**, engine **Redis**) and share it with the worker (**Used by › Add app**): both get `FAABLE_REDIS_URL`; set `CELERY_BROKER_URL` to it together with the reconnect settings shown in [the worker steps](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository). The [managed Postgres](#5-database) is shared the same way: the worker gets the same `FAABLE_DATABASE_URL`. The steps are in [A web app and a worker from one repository](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository).
 
 Both are available on **Hobby and Pro**.
 
@@ -222,7 +222,7 @@ No, by design — automatic migrations on every deploy risk irreversible schema 
 
 ### Can I use Celery or background workers?
 
-Yes, on Hobby and Pro. Run the Celery worker as a second app from the same repository switched to **Worker**: it has no URL and never sleeps. A start script that runs `celery -A <your_project> worker` when a variable such as `APP_PROCESS=worker` is set — and gunicorn otherwise — lets both apps share one repository and one `faable.json`. The broker (Redis) is an external service. The managed Postgres is shared with the worker from the database's page (**Used by › Add app**), so both processes use the same database. For periodic jobs you don't need Celery beat — a scheduled task can run `python manage.py <command>` on a cron expression, even while the web app sleeps.
+Yes, on Hobby and Pro. Run the Celery worker as a second app from the same repository switched to **Worker**: it has no URL and never sleeps. A start script that runs `celery -A <your_project> worker` when a variable such as `APP_PROCESS=worker` is set — and gunicorn otherwise — lets both apps share one repository and one `faable.json`. Faable gives the project a managed Redis for the broker (`FAABLE_REDIS_URL`, billed in compute hours), and both the Redis and the managed Postgres are shared with the worker from their pages (**Used by › Add app**), so both processes use the same broker and database. For periodic jobs you don't need Celery beat — a scheduled task can run `python manage.py <command>` on a cron expression, even while the web app sleeps.
 
 ### Does Faable provide a database for Django?
 
