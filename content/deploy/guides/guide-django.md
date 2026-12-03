@@ -95,7 +95,9 @@ STORAGES = {
 
 Faable runs `python manage.py collectstatic --noinput` for you at build time, after installing your dependencies. You don't need to configure anything else.
 
-If `collectstatic` itself fails, the build continues without `staticfiles/` and logs `collectstatic failed` — check the build log if your static files are missing.
+If `collectstatic` fails, **the build fails**, with Django's error in the build log: a deploy that served your site without its CSS would look green and be broken. The usual causes are `STATIC_ROOT` missing from settings, or settings that read a variable which is only set at runtime (give it a default with `os.environ.get("NAME", default)`). Platform variables such as `FAABLE_DATABASE_URL` are not available during the build.
+
+If `django.contrib.staticfiles` is not in `INSTALLED_APPS` (an API-only project, or a Celery worker from the same repo), there is nothing to collect and the step is skipped. To skip it in any other case, set `DISABLE_COLLECTSTATIC=1`.
 
 ### 4. Secrets and debug
 
@@ -179,6 +181,8 @@ Both are available on **Hobby and Pro**.
 
 The generated start command runs a single gunicorn worker, which is the right default: each worker loads your whole app. On the Free plan (512 MB) an app runs **at most one worker** — a start command with `--workers 2 --threads 4` is run as `--workers 1 --threads 8`. See [Workers and memory](../runtime.md#workers-and-memory).
 
+With threads, watch the database connections. Django opens one per thread, and with a persistent `CONN_MAX_AGE` each idle thread keeps its own: 8 threads can hold 8 connections per instance. During a deploy the new instance starts before the old one stops, so for a few seconds that number doubles, which is enough to exhaust a small database's connection limit. Keep `CONN_MAX_AGE = 0` (the default) unless a connection pooler sits in front of the database. If you put PgBouncer in transaction mode there, also set `DISABLE_SERVER_SIDE_CURSORS = True` in the database settings, because named server-side cursors break across pooled transactions.
+
 ## Choosing the Python version
 
 A new app gets the newest supported minor — Python 3.14 today — and keeps the minor of its first successful deploy from then on. Supported minors are **3.10, 3.11, 3.12, 3.13 and 3.14** — pin one with a `runtime.txt`:
@@ -206,7 +210,7 @@ No. Faable detects Django from `manage.py` plus a `wsgi.py` package and generate
 
 ### How do I run `collectstatic` on Faable?
 
-You don't have to: Faable runs it at build time, after installing your dependencies. Set `STATIC_ROOT` and serve the result with WhiteNoise.
+You don't have to: Faable runs it at build time, after installing your dependencies. Set `STATIC_ROOT` and serve the result with WhiteNoise. If it fails, the build fails; set `DISABLE_COLLECTSTATIC=1` to skip it.
 
 ### Which Python versions does Faable support for Django?
 

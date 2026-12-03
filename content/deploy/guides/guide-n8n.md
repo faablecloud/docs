@@ -13,7 +13,8 @@ rank: high
 
 - **Always on.** Schedules and webhooks need n8n awake, so it never sleeps, even with no visits.
 - **A managed Postgres** with TLS and daily backups, where n8n keeps your workflows, executions and credentials. You never handle its password.
-- **A persistent volume** for n8n's own folder, 5 GB, backed up every night. It holds the key that encrypts your stored credentials, so the key and the data are backed up together.
+- **A persistent volume** for n8n's own folder, 5 GB, backed up every night.
+- **A fixed encryption key** for your stored credentials, generated once when you install and set by the platform on every start. If n8n's folder ever came back empty, it would not create a new key and leave your credentials unreadable: it uses the same one. You never handle the key, and it is never changed.
 - **You are the owner from the start.** Faable creates n8n's owner account with your email and a generated password before n8n is reachable, so nobody else can claim it from the setup page.
 - **Webhooks on its own address.** Webhook and editor URLs point at your n8n's address.
 
