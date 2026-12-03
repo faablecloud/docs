@@ -473,6 +473,41 @@ faable deploy secrets rm STRIPE_KEY
 
 Changes apply immediately: a running app restarts with the new environment, and an app whose last deployment crashed on startup is redeployed with it, as with [`set`](#set).
 
+## Databases
+
+Managed Postgres, MariaDB and Redis for your apps, on Hobby and Pro. What each engine is for, prices and limits: [Databases guide](deploy/guides/databases.md).
+
+### Create
+
+Give the app a managed database. `--engine` picks the server — `mariadb` (the default), `postgres` or `redis` — and `--tier` the size (`db-s`, `db-m`; Redis has none). The app restarts with the connection in its [environment](deploy/environment.mdx#managed-database-variables).
+
+```bash
+faable deploy databases create --engine postgres
+faable deploy databases create -a my-api --engine redis
+```
+
+An app has one SQL database and one Redis at most: they are separate slots.
+
+### Link and unlink
+
+Give an app the database (or the Redis) of another app of the same project — a worker using its web app's queue, a second API reading the same tables. It gets the same variables; the database is billed once.
+
+```bash
+faable deploy databases link -a my-worker --from my-api --engine redis
+faable deploy databases unlink -a my-worker --engine redis
+```
+
+Without `--engine redis`, both act on the SQL database. `unlink` removes the variables from that app and restarts it; the database stays with the apps that still use it.
+
+### List and info
+
+```bash
+faable deploy databases list
+faable deploy databases info
+```
+
+`list` shows the app's databases; `info` where its database connects and how big it is.
+
 ## Domains
 
 Attach custom domains to your app from the terminal. Like secrets, the app is detected automatically inside a linked repository; pass `--app <app_id>` otherwise.

@@ -63,11 +63,11 @@ Most Heroku apps move without code changes, because the model is the same:
 | Ephemeral dyno filesystem                                        | Same model — keep data in a database ([Databases](guides/databases.md))                                |
 | Custom domains + ACM                                             | [Custom domains](domains/custom-domain.md) with free automatic SSL, on every plan                      |
 
-If your app uses Heroku Postgres, point it at any managed Postgres — the [Databases guide](guides/databases.md) covers EU-hosted options like Neon that take minutes to set up.
+If your app uses Heroku Postgres or Heroku Redis, Hobby and Pro have a [managed Postgres and Redis](guides/databases.md) next to your app, in the EU; on Free, point it at an external Postgres such as Neon — the same guide covers it.
 
 ## When Heroku might fit better
 
-- You rely on **Heroku Postgres, Redis or Kafka** as first-party services from the same vendor, or on a specific add-on from its marketplace.
+- You rely on **Kafka** or another first-party data service Faable does not offer, or on a specific add-on from its marketplace.
 
 ## Related
 
