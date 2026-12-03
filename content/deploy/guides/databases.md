@@ -60,6 +60,8 @@ datasource db {
 | `db-s` | 10 €/month | 15          | 7 days       |
 | `db-m` | 20 €/month | 40          | 30 days      |
 
+**One database, several apps.** A worker, a cron app or a second API of the same project can use the same database: on its page, **Used by › Add app**. Each app gets the same `FAABLE_DATABASE_*` variables and restarts with them; the database is billed once. If you delete the app that created it, the database passes to another app that uses it.
+
 The price is the same for both engines. The database is backed up every day, and from its page you can back it up, restore it, export it and import a dump. A Postgres query is cancelled after 30 seconds: raise it for one session with `SET statement_timeout`. When you delete the app, the database is kept for 30 days before it goes. See [pricing](../pricing.mdx).
 
 ## Option 2: Neon — serverless Postgres, with a free tier

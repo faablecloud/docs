@@ -71,10 +71,11 @@ exec gunicorn mysite.wsgi:application --bind 0.0.0.0:$PORT
 1. Add `start.sh` and the `faable.json` above (replace `mysite` with the package that holds `settings.py`), and pin `gunicorn` and `celery[redis]` in `requirements.txt` — with a custom start command, `gunicorn` is not added for you.
 2. Push. The existing app keeps serving the web process: it doesn't have `APP_PROCESS`.
 3. Create a second app from the same repository, set `APP_PROCESS=worker` on it, and switch it to **Worker** in the **Runs as** row.
-4. Set the variables both processes need on **both** apps: the broker URL (for example `CELERY_BROKER_URL`), the database URL and your Django settings.
+4. Set the variables both processes need on **both** apps: the broker URL (for example `CELERY_BROKER_URL`) and your Django settings.
+5. If the web app has a [Faable-managed database](guides/databases.md), share it with the worker: on the database's page, **Used by › Add app**. The worker gets the same `FAABLE_DATABASE_*` variables and restarts with them — one database, billed once.
 
-> [!WARNING]
-> A [Faable-managed database](guides/databases.md) is reachable only from the app it belongs to — a second app can't connect to it, even with the same credentials. If the worker reads or writes the database, as a Celery worker in a Django project usually does, use an external database for now (for example Neon, with an EU region) and set its URL on both apps. Faable doesn't host Redis either: the broker is an external service too.
+> [!NOTE]
+> Faable doesn't host Redis: the broker is an external service. Use a Redis provider with an EU region and set its URL on both apps.
 
 The same script works for any language — `node worker.js` instead of `npm run start`, `python consumer.py` instead of `uvicorn` — and for more than two processes. Celery starts one child process per CPU by default; `--concurrency` keeps its memory, and the [compute hours](#compute-hours) it uses, predictable. You don't need `celery beat` for periodic jobs: a [scheduled task](scheduled-tasks.md) runs a management command on a cron expression, even while the web app sleeps.
 
