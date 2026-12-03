@@ -445,7 +445,7 @@
   },
   "content/cli.md": {
     "published": "2026-04-08T11:37:58+02:00",
-    "modified": "2026-12-01T09:22:22.345Z"
+    "modified": "2026-12-03T12:02:53.325Z"
   },
   "content/deploy/ai-agents.mdx": {
     "published": "2026-09-12T13:03:24+02:00",
@@ -473,7 +473,7 @@
   },
   "content/deploy/compare-heroku.mdx": {
     "published": "2026-06-27T13:49:17+02:00",
-    "modified": "2026-11-03T10:49:34.417Z"
+    "modified": "2026-12-03T12:02:53.325Z"
   },
   "content/deploy/compare-netlify.mdx": {
     "published": "2026-11-13T00:22:38.119Z",
@@ -489,7 +489,7 @@
   },
   "content/deploy/compare.mdx": {
     "published": "2026-06-26T11:51:20+02:00",
-    "modified": "2026-11-13T00:22:38.119Z"
+    "modified": "2026-12-03T12:02:53.325Z"
   },
   "content/deploy/domains/apex.md": {
     "published": "2026-09-19T12:00:03+02:00",
@@ -521,11 +521,11 @@
   },
   "content/deploy/environment.mdx": {
     "published": "2026-07-24T19:27:43+02:00",
-    "modified": "2026-11-28T11:11:30.972Z"
+    "modified": "2026-12-03T12:02:53.325Z"
   },
   "content/deploy/errors.md": {
     "published": "2026-09-17T12:56:03+02:00",
-    "modified": "2026-11-10T13:03:25.236Z"
+    "modified": "2026-12-03T12:02:53.325Z"
   },
   "content/deploy/european-alternatives.mdx": {
     "published": "2026-09-12T13:03:24+02:00",
@@ -545,7 +545,7 @@
   },
   "content/deploy/guides/databases.md": {
     "published": "2026-08-22T23:19:44+02:00",
-    "modified": "2026-11-17T16:07:45.650Z"
+    "modified": "2026-12-03T12:02:53.325Z"
   },
   "content/deploy/guides/guide-astro.md": {
     "published": "2026-09-08T10:38:28+02:00",
@@ -689,7 +689,7 @@
   },
   "content/deploy/pricing.mdx": {
     "published": "2026-08-24T18:03:43+02:00",
-    "modified": "2026-11-13T12:45:31.954Z"
+    "modified": "2026-12-03T12:02:53.325Z"
   },
   "content/deploy/runtime.md": {
     "published": "2026-03-31T11:42:44+02:00",

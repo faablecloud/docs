@@ -74,7 +74,7 @@ On **Hobby and Pro**, Faable also gives an app a managed **Redis** — the queue
 
 From the CLI: `faable deploy databases create -a <web> --engine redis` and `faable deploy databases link -a <worker> --from <web> --engine redis`. Celery, BullMQ and RQ take the URL as it is; with Celery, also set the [reconnect settings](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository) so the web process recovers when the Redis restarts.
 
-There is no tier: a Redis counts in the project's [compute hours](../always-on-and-workers.md#compute-hours) by the memory it really uses — a 50 MB queue running all month is about 36 GiB-hours. It never sleeps, it survives restarts (written to disk every second), and when it is full it refuses new jobs instead of dropping queued ones. It is a queue and a cache, not a store: there are no backups. Only the apps that use it can reach it.
+There is no tier: a Redis counts in the project's [compute hours](../always-on-and-workers.md#compute-hours) by the memory it really uses — a 50 MB queue running all month is about 36 GiB-hours. It never sleeps, it survives restarts (written to disk every second), and when it is full it refuses new jobs instead of dropping queued ones. It is a queue and a cache, not a store: there are no backups. Only the apps that use it can reach it. A project can have **2 Redis on Hobby and 10 on Pro**; creating one more answers [`redis_limit_reached`](../errors.md#redis_limit_reached).
 
 ## Option 2: Neon — serverless Postgres, with a free tier
 

@@ -1,6 +1,6 @@
 ---
 title: Deploy pricing
-description: What each Faable plan includes for Faable Deploy — Docker and Dockerfile builds need Hobby or Pro, plus the instance catalog, deployments per day, artifact size limits and the egress allowance of each tier.
+description: What each Faable plan includes for Faable Deploy — Docker and Dockerfile builds need Hobby or Pro, plus the instance catalog, deployments per day, artifact size limits, managed databases and the egress allowance of each tier.
 rank: high
 ---
 
@@ -175,6 +175,18 @@ On Free you are expected to stay under **60 GiB-hours of compute a month**, adde
 We email whoever pays for the project when the total reaches **80 %** and **100 %**, once each per calendar month (UTC). **Nothing stops at either one, and you are never charged.** Usage at this level is beyond what Free covers, so apps of accounts that stay above it may sleep sooner or be paused. The count starts again on the first of each month.
 
 If your app has to stay awake, that is what [Always on](always-on-and-workers.md#always-on) on Hobby and Pro is for.
+
+## Databases
+
+Managed databases are a **Hobby and Pro** feature; Free apps use an [external database](guides/databases.md#option-2-neon--serverless-postgres-with-a-free-tier).
+
+| Database                       | Price                                                                                                                                | Limits                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| **Postgres or MariaDB `db-s`** | **10 €/month** per database                                                                                                          | 15 connections · daily backups kept 7 days         |
+| **Postgres or MariaDB `db-m`** | **20 €/month** per database                                                                                                          | 40 connections · daily backups kept 30 days        |
+| **Redis**                      | no price of its own: it counts in the project's [compute hours](always-on-and-workers.md#compute-hours) by the memory it really uses | **2 per project on Hobby, 10 on Pro** · no backups |
+
+A database shared by several apps of the project is billed once. See the [Databases guide](guides/databases.md) for how to create one and what each engine is for.
 
 ## Related
 

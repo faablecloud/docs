@@ -31,6 +31,23 @@ process can read them while it serves.
 > (see [Release versioning](#release-versioning)); code defensively and fall back
 > when they're missing.
 
+### Managed database variables
+
+An app with a [managed database or Redis](guides/databases.md) (Hobby and Pro) also gets its connection.
+These come as platform-managed secrets: you see them in the app's secrets, but you cannot edit or
+remove them, and they change only when the database does.
+
+| Variable                                                                                                                   | When                       | What it is                                                                           |
+| :------------------------------------------------------------------------------------------------------------------------- | :------------------------- | :----------------------------------------------------------------------------------- |
+| `FAABLE_DATABASE_URL`                                                                                                      | With a Postgres or MariaDB | The full connection URL, TLS included — most frameworks take it as it is.            |
+| `FAABLE_DATABASE_HOST`, `FAABLE_DATABASE_PORT`, `FAABLE_DATABASE_NAME`, `FAABLE_DATABASE_USER`, `FAABLE_DATABASE_PASSWORD` | With a Postgres or MariaDB | The same connection, piece by piece.                                                 |
+| `FAABLE_DATABASE_CA_FILE`                                                                                                  | With a Postgres or MariaDB | Path to the server's CA certificate, to verify TLS.                                  |
+| `FAABLE_REDIS_URL`                                                                                                         | With a Redis               | The full `redis://` URL, password included — Celery, BullMQ and RQ take it as it is. |
+| `FAABLE_REDIS_HOST`, `FAABLE_REDIS_PORT`, `FAABLE_REDIS_PASSWORD`                                                          | With a Redis               | The same connection, piece by piece.                                                 |
+
+An app can have a SQL database **and** a Redis at once: they are separate slots. Apps that
+[share a database](guides/databases.md) get the same values.
+
 ### Reserved names
 
 All of the names above are **reserved**, plus `START_COMMAND` (how the runtime
