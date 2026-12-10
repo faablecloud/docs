@@ -67,11 +67,16 @@ Users add passkeys on Faable's hosted security page, from a signed-in browser. L
 
 ```tsx
 // components/SecurityLink.tsx
-const AUTH_DOMAIN = 'https://acme.auth.faable.link' // the same `domain` as your client
+import { faableauth } from '@/lib/faable'
 
 export function SecurityLink() {
   return (
-    <a href={`${AUTH_DOMAIN}/flow/account/security`}>
+    // `returnTo`: the page's "Back" link. Same origin as one of your callback URLs.
+    <a
+      href={faableauth.getAccountSecurityUrl({
+        returnTo: 'https://app.acme.com/profile'
+      })}
+    >
       Security — add a passkey or an authenticator app
     </a>
   )

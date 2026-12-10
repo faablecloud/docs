@@ -68,7 +68,8 @@ curl -X POST https://<your-auth-domain>/account/account_xxx \
       "passkey_login_enabled": true,
       "passkey_promotion": "offer",
       "passkey_promotion_snooze_days": 30,
-      "passkey_promotion_max_prompts": 3
+      "passkey_promotion_max_prompts": 3,
+      "max_passkeys": 3
     }
   }'
 ```

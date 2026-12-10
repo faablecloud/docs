@@ -181,11 +181,27 @@ https://<your-auth-domain>/authorize?client_id=<your-client-id>&theme=dark&…
 
 `/flow/account/security` is the exception: it is not part of a login, and you can link to it from your own account settings. A user manages their authenticator app, security keys and passkeys there, on the domain those credentials belong to.
 
-Link to it with the `client_id` of the application they came from, so a user who arrives without a session is sent back to the right login:
+Link to it from your settings with [`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js), which builds the address:
+
+```tsx
+<a
+  href={auth.getAccountSecurityUrl({
+    returnTo: 'https://app.acme.com/profile'
+  })}
+>
+  Manage security
+</a>
+```
+
+`returnTo` is where the page's **Back** link goes. Its origin has to be the origin of one of your client's callback URLs; otherwise the page shows no way back.
+
+Without auth-js, the address is:
 
 ```
-https://<your-auth-domain>/flow/account/security?client_id=<your-client-id>
+https://<your-auth-domain>/flow/account/security?client_id=<your-client-id>&return_to=<url-encoded-return-url>
 ```
+
+`client_id` is the application the user came from, so one who arrives without a session is sent to the right login.
 
 ## Related
 

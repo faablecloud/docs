@@ -87,14 +87,18 @@ Most users get their passkey from the offer right after signing in. For the rest
 
 ```tsx
 // src/SecurityLink.tsx
-const AUTH_DOMAIN = 'https://your-domain.auth.faable.link'
+import { auth } from './auth'
 
 export function SecurityLink() {
   return (
-    <a href={`${AUTH_DOMAIN}/flow/account/security`}>Passkeys and security</a>
+    <a href={auth.getAccountSecurityUrl({ returnTo: window.location.href })}>
+      Passkeys and security
+    </a>
   )
 }
 ```
+
+Each user can register **one** passkey by default. On a paid plan you can allow up to **five**, so people can add one per device: **Login Experience → Passkeys → Passkeys per user**, or the same setting on a single client.
 
 ### 4. Know how they signed in
 
