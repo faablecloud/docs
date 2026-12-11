@@ -30,10 +30,10 @@ Before you start, you need to prepare your Faable Auth environment:
 
 ## Installation
 
-Install the required Faable packages in your Next.js project:
+Install the Faable Auth SDK in your Next.js project:
 
 ```bash
-npm install @faable/auth-js @faable/auth-helpers-react
+npm install @faable/auth-js
 ```
 
 ## Initialize the Faable Auth client
@@ -52,7 +52,7 @@ export const faableauth = createClient({
 
 ## Add the session provider
 
-The `SessionContextProvider` from `@faable/auth-helpers-react` exposes the current session to your components. In the App Router it must live inside a `"use client"` boundary; in the Pages Router it goes in `_app.tsx`.
+The `SessionContextProvider` from `@faable/auth-js/react` exposes the current session to your components. In the App Router it must live inside a `"use client"` boundary; in the Pages Router it goes in `_app.tsx`.
 
 <Tabs items={['App Router', 'Pages Router']}>
   <Tabs.Tab>
@@ -63,7 +63,7 @@ Create a small client component that owns the provider:
 // app/providers/ClientSide.tsx
 'use client'
 
-import { SessionContextProvider } from '@faable/auth-helpers-react'
+import { SessionContextProvider } from '@faable/auth-js/react'
 import { faableauth } from '../../lib/faable'
 
 export function ClientSide({ children }: { children: React.ReactNode }) {
@@ -104,7 +104,7 @@ Wrap your app in `pages/_app.tsx`:
 ```tsx
 // pages/_app.tsx
 import type { AppProps } from 'next/app'
-import { SessionContextProvider } from '@faable/auth-helpers-react'
+import { SessionContextProvider } from '@faable/auth-js/react'
 import { faableauth } from '../lib/faable'
 
 export default function App({ Component, pageProps }: AppProps) {
@@ -203,7 +203,7 @@ Anywhere inside the provider, use the `useSession` and `useUser` hooks to read t
 // app/page.tsx  (or pages/index.tsx)
 'use client'
 
-import { useSession, useUser } from '@faable/auth-helpers-react'
+import { useSession, useUser } from '@faable/auth-js/react'
 import { faableauth } from '../lib/faable'
 
 export default function Home() {

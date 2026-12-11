@@ -42,7 +42,7 @@ can't they obtain tokens?
 
 **Q6.** A Node.js cron job (no user) needs to update users. Which grant + SDK?
 
-- A) Authorization Code + `@faable/auth-js` B) Passwordless + `@faable/auth-helpers-react`
+- A) Authorization Code + `@faable/auth-js` B) Passwordless + `@faable/auth-js/react`
 - C) Client Credentials + `@faable/auth-sdk` D) Refresh token + `@faable/auth-js`
 
 **Q7.** You create an M2M client, leave its **Management API scopes** empty, and request

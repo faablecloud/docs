@@ -71,11 +71,10 @@ For logging out across every app the user signed into, see
 
 ## The Faable SDK family — pick the right one
 
-| Package                                                                                  | Where it runs          | Use it for                                                |
-| ---------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------- |
-| [`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)                       | Browser / React Native | Login flow, session, token refresh (this module).         |
-| [`@faable/auth-helpers-react`](https://www.npmjs.com/package/@faable/auth-helpers-react) | React                  | Hooks for session/user state (`SessionContext`).          |
-| [`@faable/auth-sdk`](https://www.npmjs.com/package/@faable/auth-sdk)                     | Node.js server         | Verify tokens; **admin / Management API** ops (Module 5). |
+| Package                                                              | Where it runs          | Use it for                                                     |
+| -------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------- |
+| [`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)   | Browser / React Native | Login flow, session, token refresh, React hooks (this module). |
+| [`@faable/auth-sdk`](https://www.npmjs.com/package/@faable/auth-sdk) | Node.js server         | Verify tokens; **admin / Management API** ops (Module 5).      |
 
 A quick win: the [Next.js Quickstart](../quickstart/nextjs.mdx) wires all of this in
 an App Router project.

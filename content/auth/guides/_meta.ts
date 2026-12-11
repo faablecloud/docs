@@ -11,5 +11,6 @@ export default {
   'migrate-from-clerk': 'Migrate from Clerk',
   'migrate-from-nextauth': 'Migrate from NextAuth.js / Auth.js',
   'migrate-from-keycloak': 'Migrate from Keycloak',
+  'migrate-from-auth-helpers': 'Migrate from @faable/auth-helpers',
   'import-password-hashes': 'Import & export password hashes'
 }

@@ -173,7 +173,7 @@ Hold it in a module-scoped `ref<Session | null>(null)`, update it from `onAuthSt
 
 ### Do I need a Vue-specific auth helper package?
 
-No. There is no `@faable/auth-helpers-vue` package — Vue uses **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** directly. The composable in Step 3 is all the wiring you need; it's a few lines around `createClient`, `onAuthStateChange`, and `getSession`.
+No. Vue uses **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** directly. The composable in Step 3 is all the wiring you need; it's a few lines around `createClient`, `onAuthStateChange`, and `getSession`.
 
 ### How do I get the access token in Vue?
 

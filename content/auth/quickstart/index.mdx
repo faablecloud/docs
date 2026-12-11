@@ -1,6 +1,6 @@
 ---
 title: Quickstarts
-description: Add Faable Auth to your stack — copy-paste quickstarts for React, Next.js, Vue, Nuxt, SvelteKit, Angular, vanilla JavaScript, React Native, and FastAPI on the backend.
+description: Add Faable Auth to your stack — copy-paste quickstarts for React, Next.js, Vue, Nuxt, SvelteKit, Angular, vanilla JavaScript, React Native, and Fastify and FastAPI on the backend.
 rank: entry
 ---
 
@@ -24,11 +24,12 @@ Pick your stack and wire up login, sessions and protected routes. Every frontend
 
 ## Backend
 
-| Stack                                        | Use it when                                                                                     |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| [FastAPI (Python)](/auth/quickstart/fastapi) | Your API receives a `Bearer` token and must verify it — signature, issuer, audience and scopes. |
+| Stack                                         | Use it when                                                                                     |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [Fastify (Node.js)](/auth/quickstart/fastify) | A Node.js API: a plugin verifies the token and checks permissions.                              |
+| [FastAPI (Python)](/auth/quickstart/fastapi)  | Your API receives a `Bearer` token and must verify it — signature, issuer, audience and scopes. |
 
-For Node.js the equivalent walkthrough lives in [Validate Access Tokens](/auth/validate-access-tokens), with an Express middleware. Any language works: the four checks are the same, and every stack has a JWKS-aware JWT library.
+For Express, the equivalent walkthrough lives in [Validate Access Tokens](/auth/validate-access-tokens). Any language works: the four checks are the same, and every stack has a JWKS-aware JWT library.
 
 ## Runnable examples
 

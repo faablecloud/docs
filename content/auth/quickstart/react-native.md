@@ -78,10 +78,10 @@ EXPO_PUBLIC_FAABLE_AUTH_AUDIENCE=
 Install **Faable Auth** and the Expo modules it needs. `npx expo install` picks the versions that match your Expo SDK.
 
 ```bash
-npx expo install @faable/auth-js @faable/auth-helpers-react expo-web-browser expo-crypto expo-linking react-native-url-polyfill @react-native-async-storage/async-storage
+npx expo install @faable/auth-js expo-web-browser expo-crypto expo-linking react-native-url-polyfill @react-native-async-storage/async-storage
 ```
 
-Create `src/lib/auth.ts` with an instance of the client that will be shared across the entire application. On iOS and Android the session lives in `AsyncStorage`, and the PKCE challenge is made with `expo-crypto`: Hermes has no `crypto.subtle`. This needs `@faable/auth-js` 3.12.1 or later.
+Create `src/lib/auth.ts` with an instance of the client that will be shared across the entire application. On iOS and Android the session lives in `AsyncStorage`, and the PKCE challenge is made with `expo-crypto`: Hermes has no `crypto.subtle`. This needs `@faable/auth-js` 3.15.0 or later.
 
 ```tsx
 import { createClient } from '@faable/auth-js'
@@ -163,7 +163,7 @@ On web, the SDK runs PKCE itself. The example app adds a `src/lib/sign-in.web.ts
 We define a global context for the entire application in the root layout, `src/app/_layout.tsx`. Configure the context by passing as a prop the instance of the client that we have previously configured.
 
 ```tsx
-import { SessionContextProvider } from '@faable/auth-helpers-react'
+import { SessionContextProvider } from '@faable/auth-js/react'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { auth } from '../lib/auth'
@@ -182,11 +182,11 @@ export default function RootLayout() {
 
 ![](/quickstart/login_successful.webp)
 
-Replace `src/app/index.tsx` with a screen that shows a login button, or the user's information once the user has completed the login flow. To do this, we will use the `useSessionContext()` hook provided with our helper library `@faable/auth-helpers-react` that allows us to **access the session and user data**.
+Replace `src/app/index.tsx` with a screen that shows a login button, or the user's information once the user has completed the login flow. To do this, we will use the `useSessionContext()` hook from `@faable/auth-js/react`, which allows us to **access the session and user data**.
 
 ```tsx
 import { useState } from 'react'
-import { useSessionContext } from '@faable/auth-helpers-react'
+import { useSessionContext } from '@faable/auth-js/react'
 import { Image } from 'expo-image'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'

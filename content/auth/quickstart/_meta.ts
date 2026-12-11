@@ -10,5 +10,6 @@ export default {
   javascript: 'JavaScript (Vanilla)',
   'react-native': 'React Native',
   backendSeparator: { type: 'separator', title: 'Backend' },
+  fastify: 'Fastify (Node.js)',
   fastapi: 'FastAPI (Python)'
 }

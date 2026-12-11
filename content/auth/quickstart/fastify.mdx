@@ -1,0 +1,149 @@
+---
+schema: faq
+title: Fastify Quickstart — Protect a Node.js API with Faable Auth
+description: Secure a Fastify API with Faable Auth access tokens. The @faable/auth-sdk/fastify plugin verifies the JWT signature, issuer, audience and expiry, and checks permissions per route.
+rank: high
+---
+
+# Fastify Quickstart
+
+Protect a **Fastify** API with Faable Auth: your frontend sends an access token with each request, and the plugin checks it before your route runs.
+
+```
+Authorization: Bearer eyJhbGciOiJSUzI1NiIs...
+```
+
+Tokens are verified **inside your API**, with your tenant's public keys cached. There is no call to Faable per request.
+
+> **This guide protects an API, it does not log users in.** Login belongs in your frontend ([React](react.md), [Next.js](nextjs.md), [Vue](vue.md)…), or use [Client Credentials](../oauth-flows/client-credentials.md) to call the API from another service.
+
+Complete runnable example: [`fastify`](https://github.com/faablecloud/faableauth-examples/tree/main/fastify)
+
+---
+
+## ✅ Prerequisites
+
+In the [Faable Dashboard](https://dashboard.faable.com):
+
+1. **Register your API** under **Auth → APIs**. Its **identifier** (e.g. `https://api.myapp.com`) is the `audience` of its tokens. See [APIs](../apis.md).
+2. To check permissions, add them to the API (`read:orders`, `write:orders`…) and set its token dialect to `access_token_authz`.
+3. Note your **auth domain** — <TennantDomain domainOnly />, or your [custom domain](../custom-domain.md).
+
+You need Node.js 22 or later and Fastify 5.
+
+```bash
+npm install fastify @faable/auth-sdk
+```
+
+---
+
+## 🔐 Step 1: Register the Plugin
+
+```ts
+// server.ts
+import faableAuth from '@faable/auth-sdk/fastify'
+import Fastify from 'fastify'
+
+const app = Fastify({ logger: true })
+
+await app.register(faableAuth, {
+  domain: 'your-domain.auth.faable.link',
+  audience: 'https://api.myapp.com' // your API identifier
+})
+```
+
+Both can come from the environment instead: `FAABLE_AUTH_DOMAIN` and `FAABLE_AUTH_AUDIENCE`.
+
+## 🛡️ Step 2: Protect Your Routes
+
+```ts
+// Open to everyone
+app.get('/public', async () => ({ ok: true }))
+
+// Any signed-in user
+app.get('/me', { preHandler: app.faableAuth() }, async req => ({
+  id: req.user_id
+}))
+
+// Only with a permission
+app.get(
+  '/orders',
+  { preHandler: app.faableAuth({ permissions: ['read:orders'] }) },
+  async () => ({ orders: [] })
+)
+
+await app.listen({ port: Number(process.env.PORT ?? 3000), host: '0.0.0.0' })
+```
+
+A protected route gets:
+
+| Property                   | What it is                                               |
+| -------------------------- | -------------------------------------------------------- |
+| `req.user`                 | The claims of the token                                  |
+| `req.user_id`              | The id of the user, or of the client for a machine token |
+| `req.faableAuthClientType` | `'user'` or `'client'`                                   |
+
+And these are the answers when something is wrong:
+
+| Status | Error                            | Why                                                               |
+| ------ | -------------------------------- | ----------------------------------------------------------------- |
+| `401`  | `missing_token`, `invalid_token` | There is no token, or it is expired, forged or for another API    |
+| `403`  | `insufficient_scope`             | The token lacks a permission of the route                         |
+| `503`  | `auth_unavailable`               | Your tenant's keys could not be downloaded; the token may be fine |
+
+## 🧪 Step 3: Test It
+
+Create a **Machine to Machine** [client](../clients.md) in the dashboard and get a token for your API:
+
+```bash
+TOKEN=$(curl -s -X POST 'https://your-domain.auth.faable.link/oauth/token' \
+  -H 'content-type: application/json' \
+  -d '{
+    "grant_type": "client_credentials",
+    "client_id": "...",
+    "client_secret": "...",
+    "audience": "https://api.myapp.com"
+  }' | jq -r .access_token)
+
+curl -i http://localhost:3000/me                                     # 401
+curl -i http://localhost:3000/me -H "authorization: Bearer $TOKEN"   # 200
+```
+
+---
+
+## ❓ FAQ
+
+### Why does my API answer 401 to a user who is signed in?
+
+Usually because the token is not for your API. Your frontend must request it with the same `audience`: pass it to `createClient({ audience: 'https://api.myapp.com' })`. Without it, the token's `aud` ends in `/userinfo` and your API is right to reject it.
+
+### Why do I get 403 when the user has the permission?
+
+The plugin reads the `permissions` claim. Set your API's token dialect to `access_token_authz`, and check that the frontend requests the permission in its `scope`. See [Roles and permissions](../roles-and-permissions.md).
+
+### How do I make authentication optional on a route?
+
+Use `app.faableAuth({ required: false })`. The request goes through without a valid token, and `req.user_id` is `undefined`.
+
+### How do I protect a group of routes?
+
+Register them in their own Fastify plugin and add the check once:
+
+```ts
+await app.register(async admin => {
+  admin.addHook('preHandler', app.faableAuth({ permissions: ['admin:read'] }))
+  admin.get('/admin/stats', async () => ({ users: 0 }))
+})
+```
+
+### Do I need `@faable/auth-js` in my API?
+
+No. `@faable/auth-js` signs users in, in the browser. `@faable/auth-sdk` is the one for backends.
+
+---
+
+## Related
+
+- **[Validate access tokens](../validate-access-tokens.mdx)** — the checks behind the plugin, and how to do them by hand.
+- **[APIs](../apis.md)** — identifiers, permissions and token dialect.
+- **[Migrate from @faable/auth-helpers](../guides/migrate-from-auth-helpers.mdx)** — if you used the old Fastify plugin.

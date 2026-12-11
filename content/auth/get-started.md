@@ -34,7 +34,7 @@ Pick the path that matches your stack.
 
 The fastest way to add login to an existing app.
 
-- **[React Quickstart](quickstart/react.md)** — Vite SPA + session hooks from `@faable/auth-helpers-react`.
+- **[React Quickstart](quickstart/react.md)** — Vite SPA + session hooks from `@faable/auth-js/react`.
 - **[Next.js Quickstart](quickstart/nextjs.md)** — App Router + client SDK with PKCE.
 - **[React Native Quickstart](quickstart/react-native.md)** — Expo + Faable Auth helpers.
 
@@ -78,9 +78,8 @@ For complete use cases with working code, see the **[guides](/auth/guides)**: [p
 
 ## SDKs and libraries
 
-- **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** — client SDK for browsers and React Native (PKCE, session management, token refresh).
-- **[`@faable/auth-sdk`](https://www.npmjs.com/package/@faable/auth-sdk)** — server-side SDK for Node.js (token verification, admin operations).
-- **[`@faable/auth-helpers-react`](https://www.npmjs.com/package/@faable/auth-helpers-react)** — React hooks for session and user state.
+- **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** — client SDK for browsers and React Native (PKCE, session management, token refresh), with React hooks and a server-side session for Next.js.
+- **[`@faable/auth-sdk`](https://www.npmjs.com/package/@faable/auth-sdk)** — server-side SDK for Node.js (token verification, admin operations), with a [Fastify plugin](quickstart/fastify.mdx).
 
 ## Pricing & limits
 

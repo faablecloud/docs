@@ -57,7 +57,7 @@ That second point is why Faable Auth runs the whole WebAuthn ceremony on your **
 
 ## Add passkey login with Faable Auth
 
-The example is React with [`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js) and [`@faable/auth-helpers-react`](https://www.npmjs.com/package/@faable/auth-helpers-react), set up as in the [React quickstart](quickstart/react.mdx). Vue, Svelte, Angular and plain JavaScript work the same way: every step happens on the hosted screens, and your code only sends the user there. For Next.js there's a [dedicated guide](guides/nextjs-passkeys.mdx).
+The example is React with [`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js), set up as in the [React quickstart](quickstart/react.mdx). Vue, Svelte, Angular and plain JavaScript work the same way: every step happens on the hosted screens, and your code only sends the user there. For Next.js there's a [dedicated guide](guides/nextjs-passkeys.mdx).
 
 ### 1. Turn passkeys on
 
@@ -106,7 +106,7 @@ Every access token says how the session was authenticated (`amr`, [RFC 8176](htt
 
 ```tsx
 // src/SignedInWith.tsx
-import { useAal, useHasAmr } from '@faable/auth-helpers-react'
+import { useAal, useHasAmr } from '@faable/auth-js/react'
 
 export function SignedInWith() {
   const aal = useAal()
@@ -122,7 +122,7 @@ export function SignedInWith() {
 
 ```tsx
 // src/DeleteAccount.tsx
-import { useAal } from '@faable/auth-helpers-react'
+import { useAal } from '@faable/auth-js/react'
 import { auth } from './auth'
 
 export function DeleteAccount({ onDelete }: { onDelete: () => void }) {

@@ -80,7 +80,7 @@ const aal = await auth.getAal() // 0 signed out · 1 one factor · 2 second fact
 const usedPasskey = await auth.hasAmr('hwk')
 ```
 
-Or as hooks, with `@faable/auth-helpers-react`:
+Or as hooks, with `@faable/auth-js/react`:
 
 ```tsx
 const aal = useAal()

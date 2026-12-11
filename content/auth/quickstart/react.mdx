@@ -1,7 +1,7 @@
 ---
 schema: faq
 title: React Quickstart — Add Login to a Vite SPA
-description: Add authentication to a React single-page app with Faable Auth in minutes — @faable/auth-js with PKCE, session hooks from @faable/auth-helpers-react, login, logout, and API calls.
+description: Add authentication to a React single-page app with Faable Auth in minutes — @faable/auth-js with PKCE, React session hooks, login, logout, and API calls.
 rank: high
 ---
 
@@ -9,10 +9,10 @@ rank: high
 
 Add a complete login experience to a React single-page app: sign in with any [connection](../connections.md) you've enabled (Google, GitHub, email/password, passwordless), read the session with hooks, call your API with the access token, and sign out. The SDK drives the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md) and refreshes tokens automatically — no protocol code in your app.
 
-You'll use two packages:
+You'll use one package, **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)**:
 
-- **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** — the auth client (PKCE, session storage, auto-refresh, multi-tab sync).
-- **[`@faable/auth-helpers-react`](https://www.npmjs.com/package/@faable/auth-helpers-react)** — React provider and hooks on top of it.
+- `@faable/auth-js` — the auth client (PKCE, session storage, auto-refresh, multi-tab sync).
+- `@faable/auth-js/react` — the React provider and hooks on top of it. React 18 or 19.
 
 Complete runnable example: [`react-vite`](https://github.com/faablecloud/faableauth-examples/tree/main/react-vite).
 
@@ -35,7 +35,7 @@ Note your **auth domain** (`your-domain.auth.faable.link`) and **Client ID**. SP
 ```bash
 npm create vite@latest my-app -- --template react-ts
 cd my-app
-npm install @faable/auth-js @faable/auth-helpers-react
+npm install @faable/auth-js
 ```
 
 ## Step 2: Create the Auth Client
@@ -57,7 +57,7 @@ The client initializes itself on creation: it recovers an existing session from 
 
 ```tsx
 // src/main.tsx
-import { SessionContextProvider } from '@faable/auth-helpers-react'
+import { SessionContextProvider } from '@faable/auth-js/react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { auth } from './auth'
@@ -75,7 +75,7 @@ The provider waits for initialization, exposes the session, and keeps it updated
 
 ```tsx
 // src/App.tsx
-import { useSessionContext, useUser } from '@faable/auth-helpers-react'
+import { useSessionContext, useUser } from '@faable/auth-js/react'
 import Callback from './Callback'
 import { auth } from './auth'
 

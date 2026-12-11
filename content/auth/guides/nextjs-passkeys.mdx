@@ -15,7 +15,7 @@ The surprising part: **your application contains no WebAuthn code.** The ceremon
 ## What you need
 
 - A Next.js app already signing in with Faable Auth. If not, do the [Next.js quickstart](../quickstart/nextjs.mdx) first — this guide starts where it ends: a `faableauth` client in `lib/faable.ts` and `SessionContextProvider` around your tree.
-- `@faable/auth-js` and `@faable/auth-helpers-react` at a version that ships `getAal()` / `useAal()` (2.5 or later).
+- `@faable/auth-js` 3.15 or later.
 - A tenant on the **Pro** plan to turn on passkeys as a sign-in method in step 1. The two-step verification policy at the end is available from **Hobby** up.
 
 ## 1. Turn passkeys on
@@ -101,7 +101,7 @@ Every session's access token says how it was authenticated ([RFC 8176](https://d
 // components/SignedInWith.tsx
 'use client'
 
-import { useAal, useHasAmr } from '@faable/auth-helpers-react'
+import { useAal, useHasAmr } from '@faable/auth-js/react'
 
 export function SignedInWith() {
   const aal = useAal()
@@ -130,7 +130,7 @@ Changing payment details, deleting an organisation, exporting data: ask for a fr
 'use client'
 
 import { faableauth } from '@/lib/faable'
-import { useAal } from '@faable/auth-helpers-react'
+import { useAal } from '@faable/auth-js/react'
 
 export function DeleteOrganisation({ onDelete }: { onDelete: () => void }) {
   const aal = useAal()

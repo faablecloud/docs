@@ -9,7 +9,7 @@ rank: high
 
 Add a complete login experience to a **SvelteKit 3** app with **Svelte 5**. `@faable/auth-js` drives the [Authorization Code flow with PKCE](../oauth-flows/authorization-code.md), stores the session, refreshes tokens, and syncs across tabs. You wire it into Svelte's reactivity with a single `$state` object.
 
-This is the same framework-agnostic core as the [JavaScript quickstart](javascript.md) — **`createClient` + `onAuthStateChange` + `getSession`** — expressed idiomatically in Svelte. There's no `@faable/auth-helpers-svelte` package: Svelte uses the core client directly.
+This is the same framework-agnostic core as the [JavaScript quickstart](javascript.md) — **`createClient` + `onAuthStateChange` + `getSession`** — expressed idiomatically in Svelte. Svelte needs no extra package: it uses the core client directly.
 
 You need one package: **[`@faable/auth-js`](https://www.npmjs.com/package/@faable/auth-js)** — no framework helper required.
 

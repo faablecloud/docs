@@ -1,0 +1,94 @@
+---
+title: Migrate from @faable/auth-helpers
+description: The @faable/auth-helpers-react, -fastify and -axios packages are deprecated. Replace them with @faable/auth-js/react and @faable/auth-sdk — what changes in your imports and your configuration.
+---
+
+# Migrate from @faable/auth-helpers
+
+The `@faable/auth-helpers-*` packages are deprecated. What they did is now part of the two Faable Auth SDKs:
+
+| Before                         | Now                        | What changes                               |
+| ------------------------------ | -------------------------- | ------------------------------------------ |
+| `@faable/auth-helpers-react`   | `@faable/auth-js/react`    | The import                                 |
+| `@faable/auth-helpers-fastify` | `@faable/auth-sdk/fastify` | The import, and `audience` is now required |
+| `@faable/auth-helpers-axios`   | `@faable/auth-sdk`         | A few lines replace `authorize()`          |
+
+The old packages keep working, but they get no more updates. **Migrate Fastify first**: the old plugin has a [security issue](#fastify).
+
+## React
+
+```bash
+npm uninstall @faable/auth-helpers-react
+npm install @faable/auth-js@latest
+```
+
+Then change every import. The names are the same:
+
+```diff
+- import { SessionContextProvider, useUser } from '@faable/auth-helpers-react'
++ import { SessionContextProvider, useUser } from '@faable/auth-js/react'
+```
+
+**Change them all at once.** The hooks of one package do not see the provider of the other. If you mix them, the hooks throw `must be used within the SessionContextProvider of @faable/auth-js/react`.
+
+`@faable/auth-js/react` needs `@faable/auth-js` 3.15 or later and React 18 or 19. If you come from `@faable/auth-js` 1 or 2, check your login after updating: it is a major version.
+
+## Fastify
+
+> **Security.** While it checks a token, the old plugin can be made to contact servers other than your tenant. It lets nobody in, but your API should not do it. The new plugin only contacts your tenant.
+
+```bash
+npm uninstall @faable/auth-helpers-fastify fastify-plugin
+npm install @faable/auth-sdk
+```
+
+Keep `fastify-plugin` if your own code uses it.
+
+```diff
+- import faableAuth from '@faable/auth-helpers-fastify'
++ import faableAuth from '@faable/auth-sdk/fastify'
+
+  await app.register(faableAuth, {
+    domain: 'your-domain.auth.faable.link',
++   audience: 'https://api.myapp.com'
+  })
+```
+
+What is different:
+
+- **`audience` is required.** It is the identifier of your [API](../apis.md). The old plugin accepted tokens issued for any other app of your tenant. **Your frontend must request tokens with the same `audience`**, or they will be rejected with a `401`.
+- **`scopes` is gone.** It was accepted but never checked. Use `permissions`, which answers `403`. It needs the `access_token_authz` [token dialect](../apis.md).
+- **The environment variable is `FAABLE_AUTH_DOMAIN`**, not `FAABLEAUTH_DOMAIN`. There is also `FAABLE_AUTH_AUDIENCE`.
+- **`503` instead of `401`** when your tenant's keys cannot be downloaded: the token may be fine.
+
+`req.user`, `req.user_id`, `req.faableAuthClientType` and `faableAuth({ required: false })` work as before. The full setup is in the [Fastify quickstart](../quickstart/fastify.mdx).
+
+## Axios
+
+```bash
+npm uninstall @faable/auth-helpers-axios
+npm install @faable/auth-sdk
+```
+
+```ts
+import { authClientCredentials } from '@faable/auth-sdk'
+import axios from 'axios'
+
+const m2m = authClientCredentials(
+  {
+    client_id: process.env.FAABLE_AUTH_CLIENT_ID!,
+    client_secret: process.env.FAABLE_AUTH_CLIENT_SECRET!,
+    audience: 'https://api.myapp.com' // the API you are calling
+  },
+  { domain: 'https://your-domain.auth.faable.link' }
+)
+
+const api = axios.create({ baseURL: 'https://api.myapp.com' })
+
+api.interceptors.request.use(async config => {
+  config.headers.set(await m2m.headers())
+  return config
+})
+```
+
+The token is cached and renewed for you. The old helper did not ask for an `audience`, so its tokens were not valid for an API that [checks it](../validate-access-tokens.mdx).
