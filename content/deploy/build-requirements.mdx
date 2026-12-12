@@ -77,6 +77,8 @@ What each piece means to the builder:
 
 **bun** (1.4.4) is available in every Node.js image, so `build` and `start` scripts that call `bun` or `bunx` work — for example `"start": "bun .next/standalone/server.js"`. Node.js is still the runtime that `engines.node` selects; bun is a tool next to it, like npm and yarn.
 
+**What ships** is your workspace with the production dependencies only. The build runs with everything installed — dev dependencies included — and once it finishes the builder removes the packages your app does not run on: whatever is not in the `dependencies` of the app (or of the workspace packages it depends on, in a monorepo). A smaller app starts and wakes up faster. Before removing anything the builder follows the imports of your start file; if your code loads a package that is only in `devDependencies`, nothing is removed and the deployment gets a [build warning](build-failures.md#build-warnings) naming it — move it to `dependencies`. This applies to npm projects whose start command is `node <file>` (directly or through `npm run start`); with another package manager, a custom `installCommand` or a start command the builder cannot follow, the full install ships. To always ship the full install, set `"node": { "prune": false }` in `faable.json`.
+
 **Start command precedence**: `startCommand` in `faable.json` → static site (a detected static framework with no `start`, or a `start` that only serves its build output) → `npm run start`.
 
 ### Static Frontends
@@ -383,6 +385,7 @@ The platform also injects `FAABLE_HOST` (your app's public URL). Platform-manage
   "buildCommand": "npm run build:prod",
   "startCommand": "node dist/main.js",
   "next": { "standalone": false },
+  "node": { "prune": false },
   "static": { "spa": false }
 }
 ```
@@ -396,6 +399,7 @@ The platform also injects `FAABLE_HOST` (your app's public URL). Platform-manage
 | `buildCommand`        | Runs after the dependencies are installed. On Node it is used when `package.json` has no `build` script (the `build` script wins otherwise).                                                         |
 | `startCommand`        | Overrides everything — framework detection and `npm run start`. On a Next.js app it also opts out of the standalone output.                                                                          |
 | `next.standalone`     | Set `false` to ship the full workspace instead of Next's compact standalone output.                                                                                                                  |
+| `node.prune`          | Set `false` to ship the full install — dev dependencies included — instead of only the production dependencies.                                                                                      |
 | `static.spa`          | Static sites only: set `true` so unknown paths rewrite to `index.html` (client-side routers). Defaults to `false` — unknown paths 404.                                                               |
 
 ---
@@ -404,7 +408,7 @@ The platform also injects `FAABLE_HOST` (your app's public URL). Platform-manage
 
 ### My deployed app crashes with "module not found" — why?
 
-Usually the module isn't installed where the app runs: check that it's listed in `dependencies` (not only `devDependencies` if your start command needs it at runtime), and check the deploy logs for the install step. In a monorepo, make sure the app's Root Directory is set so workspace packages resolve.
+Usually the module isn't installed where the app runs: check that it's listed in `dependencies` — dev dependencies are removed after the build, so a package your running app loads must not live only in `devDependencies` (or set `"node": { "prune": false }` in `faable.json` to ship them), and check the deploy logs for the install step. In a monorepo, make sure the app's Root Directory is set so workspace packages resolve.
 
 ### I have a Dockerfile but Faable ignores it — why?
 
