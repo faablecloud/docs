@@ -56,7 +56,7 @@ Who can get in, and with which role, is managed there: invite a user to the tena
 
 You start in your WordPress admin, not in the Faable dashboard. **Do not create a client in the dashboard yourself**: the plugin's **Connect with Faable** button creates it for you, with the right redirect URI and permissions, and sets up the roles.
 
-What you need in Faable first: a project with an Auth tenant, and at least one [connection](../connections.md) in that tenant (how your users sign in: email and password, Google…). A new tenant has none, and without one nobody can log in.
+What you need in Faable first: a project with an Auth tenant, and at least one [connection](../connections.md) in that tenant (how your users sign in: email and password, Google…). A tenant created since December 14, 2026 already has two (a code by email, and email with a password); an older one may have none, and without one nobody can log in.
 
 1. **Install the plugin.** In wp-admin, go to **Plugins → Add New**, search for **Faable Auth**, then install and activate it. You can also download it from [its page in the directory](https://wordpress.org/plugins/faable-auth/) and upload the zip, or use WP-CLI:
 
