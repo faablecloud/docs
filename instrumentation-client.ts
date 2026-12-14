@@ -9,10 +9,10 @@ const isProductionHost = host === 'faable.com' || host === 'www.faable.com'
 
 if (isProductionHost && !isKnownCrawler()) {
   posthog.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN, {
-    // The app is mounted under basePath "/docs", so the ingest rewrite lives at
-    // /docs/ingest — a bare "/ingest" resolves against the domain root, which is
-    // served by the landing app and 404s.
-    api_host: '/docs/ingest',
+    // The same first-party host the landing and the dashboard use. The
+    // /docs/ingest rewrite in next.config.mjs relays from the server, so
+    // PostHog saw the proxy's IP: every docs reader came out as France.
+    api_host: 'https://phevents.faable.com',
     ui_host: 'https://eu.posthog.com',
     defaults: '2026-01-30',
     capture_exceptions: false,
