@@ -57,14 +57,15 @@ try {
 
 ## Errors worth handling by name
 
-Most codes are self-explanatory from the table below, but these four change what your integration should _do_:
+Most codes are self-explanatory from the table below, but these five change what your integration should _do_:
 
-| Code                                         | What to do                                                                          |
-| -------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `github_identity_missing` (412)              | Send the user to connect GitHub. `action` says so too.                              |
-| `github_installation_missing` (412)          | Send them to install the Faable GitHub App.                                         |
-| `repository_already_linked` (409)            | Offer the app that already holds it — `details.app_id` and `details.app_name`.      |
-| `app_disabled` / `moderation_hold` (409/403) | Stop retrying. The app is held, and a deploy will not succeed until it is released. |
+| Code                                         | What to do                                                                                                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `github_identity_missing` (412)              | Send the user to connect GitHub. `action` says so too.                                                                                               |
+| `github_installation_missing` (412)          | Send them to install the Faable GitHub App.                                                                                                          |
+| `repository_already_linked` (409)            | Offer the app that already holds it — `details.app_id` and `details.app_name`.                                                                       |
+| `github_free_project_limit` (402)            | Offer to upgrade this project. The repository's GitHub account already deploys the Free projects the plan covers, from more than one Faable account. |
+| `app_disabled` / `moderation_hold` (409/403) | Stop retrying. The app is held, and a deploy will not succeed until it is released.                                                                  |
 
 ## The OpenAPI document
 
@@ -124,6 +125,7 @@ Generated from the server's catalogue (`npm run dump-error-codes`); the same lis
 | <a id="unauthorized"></a>`unauthorized`                                           | 401    | The request carries no valid credentials.                                                                                                                                                                                                 |
 | <a id="user_token_required"></a>`user_token_required`                             | 401    | The endpoint acts on behalf of a person and the credential carries no user (an API key or a service account).                                                                                                                             |
 | <a id="billing_receiver_free_limit"></a>`billing_receiver_free_limit`             | 402    | The receiver already has as many free projects as the plan allows.                                                                                                                                                                        |
+| <a id="github_free_project_limit"></a>`github_free_project_limit`                 | 402    | The GitHub account already deploys as many Free-plan projects as the Free plan covers, across one or more Faable accounts. Upgrade this project to Hobby to link the repository.                                                          |
 | <a id="payment_required"></a>`payment_required`                                   | 402    | The feature is not included in the current plan.                                                                                                                                                                                          |
 | <a id="project_plan_limited"></a>`project_plan_limited`                           | 402    | The Free plan project cap is reached. Upgrade to create more.                                                                                                                                                                             |
 | <a id="access_denied"></a>`access_denied`                                         | 403    | The row exists but does not belong to the caller.                                                                                                                                                                                         |
@@ -224,6 +226,7 @@ Generated from the server's catalogue (`npm run dump-error-codes`); the same lis
 | <a id="artifact_not_ready"></a>`artifact_not_ready`                               | 503    | The build source of this deployment is still being stored. Transient: retry with backoff.                                                                                                                                                 |
 | <a id="auth_unavailable"></a>`auth_unavailable`                                   | 503    | Faable Auth is not answering right now. Transient: retry after the `Retry-After` header.                                                                                                                                                  |
 | <a id="billing_unavailable"></a>`billing_unavailable`                             | 503    | Billing is not answering; nothing was changed.                                                                                                                                                                                            |
+| <a id="database_busy"></a>`database_busy`                                         | 503    | Faable's database took too long to answer this request. Transient: retry after the `Retry-After` header.                                                                                                                                  |
 | <a id="database_unavailable"></a>`database_unavailable`                           | 503    | Faable cannot reach its database right now. Transient: retry after the `Retry-After` header.                                                                                                                                              |
 | <a id="gitlab_not_configured"></a>`gitlab_not_configured`                         | 503    | GitLab linking is not enabled on this environment.                                                                                                                                                                                        |
 | <a id="metrics_unavailable"></a>`metrics_unavailable`                             | 503    | Traffic metrics are temporarily unavailable — this is not an app with no traffic.                                                                                                                                                         |
