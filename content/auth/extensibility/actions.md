@@ -141,6 +141,15 @@ api.access.deny(reason: string, opts?: {
   // `event.stats.deny_count` counts how often it has fired, so you can back
   // off progressively. `code` and `details` are audit-only — they land in the
   // log row, never in the message the user sees.
+  //
+  // A refused attempt through a datacenter, VPN, iCloud Private Relay or Tor
+  // address restarts the block period; one from any other address is refused
+  // without moving it.
+  //
+  // Write `{retry_after}` in the reason to tell the user when they can try
+  // again: it becomes "You can try again after 17 Dec, 01:17 UTC." with the
+  // block's current end, or disappears when there is no `blockFor`. A reason
+  // without it is shown exactly as written.
 
 api.access.review(code: string, details?: Record<string, unknown>)
   // Let the login through, but flag it for a human. The user is unaffected;
