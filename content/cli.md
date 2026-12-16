@@ -475,7 +475,7 @@ Changes apply immediately: a running app restarts with the new environment, and 
 
 ## Databases
 
-Managed Postgres, MariaDB and Redis for your apps, on Hobby and Pro. What each engine is for, prices and limits: [Databases guide](deploy/guides/databases.md).
+Managed Postgres, MariaDB and Redis for your apps, on Hobby and Pro. What each engine is for, prices and limits: [Managed databases](deploy/databases.md).
 
 ### Create
 
@@ -507,6 +507,18 @@ faable deploy databases info
 ```
 
 `list` shows the app's databases; `info` where its database connects and how big it is.
+
+### Connect
+
+Open the app's database on a local port, to use it from your computer with `psql`, `mysql`, `redis-cli`, TablePlus or DBeaver. The database is never exposed: the CLI carries each connection through an encrypted tunnel, and the database's own TLS goes end to end. Hobby and Pro, for the members of the project.
+
+```bash
+faable deploy databases connect -a my-api                       # its SQL database
+faable deploy databases connect -a my-api --engine redis        # its Redis
+faable deploy databases connect database_6b22… -p my-project    # a database by id
+```
+
+It prints the URL to paste, the command for the engine's client and the fields one by one, and keeps running until Ctrl-C. The local port is **15432** for Postgres, **13306** for MariaDB and **16379** for Redis, or the next free one; `--port` picks it. `--json` prints the connection as JSON. The CA it verifies against is saved in `~/.faable/db-ca/`. Connections close after 30 minutes without traffic and after 8 hours; they count against the database's connection limit, shared with the app. More: [Connect from your computer](deploy/databases.md#connect-from-your-computer).
 
 ## Domains
 

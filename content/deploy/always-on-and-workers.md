@@ -71,7 +71,7 @@ exec gunicorn mysite.wsgi:application --bind 0.0.0.0:$PORT
 1. Add `start.sh` and the `faable.json` above (replace `mysite` with the package that holds `settings.py`), and pin `gunicorn` and `celery[redis]` in `requirements.txt` — with a custom start command, `gunicorn` is not added for you.
 2. Push. The existing app keeps serving the web process: it doesn't have `APP_PROCESS`.
 3. Create a second app from the same repository, set `APP_PROCESS=worker` on it, and switch it to **Worker** in the **Runs as** row.
-4. Give the web app a [Redis](guides/databases.md#redis-a-broker-for-background-jobs) for the broker — **Deploy › Databases**, engine **Redis** — and share it with the worker from its page: **Used by › Add app**. Both apps get `FAABLE_REDIS_URL`. Do the same with the web app's [managed database](guides/databases.md), if it has one: the worker gets the same `FAABLE_DATABASE_*` variables — one database, billed once.
+4. Give the web app a [Redis](databases.md) for the broker — **Deploy › Databases**, engine **Redis** — and share it with the worker from its page: **Used by › Add app**. Both apps get `FAABLE_REDIS_URL`. Do the same with the web app's [managed database](databases.md#one-database-several-apps), if it has one: the worker gets the same `FAABLE_DATABASE_*` variables — one database, billed once.
 5. Point Celery at the Redis in `settings.py`, with the settings that let it reconnect when the Redis restarts:
 
 ```python
@@ -111,7 +111,7 @@ Set the variables each app needs on each of them.
 
 ## Compute hours
 
-What never sleeps — always-on apps and workers — uses the project's **compute hours**, measured in **GiB-hours**: the memory the app uses × the hours it runs. Every hour counts the memory the app **actually used** that hour, added up across its instances, or the memory **reserved** for its instance size if that is more. The reservation is small (128 MB on `bi.small`, 256 MB on `bi.base`), so in practice you pay for what the app really uses, not for the size's limit: an app that sits at 300 MB all month uses about 214 GiB-hours, whether it runs on `bi.small` or on a larger size. A [managed Redis](guides/databases.md#redis-a-broker-for-background-jobs) counts too, by the memory it actually uses only — never more — and is billed to the project of the app that owns it. **Deploy › Usage** shows what each app used this month.
+What never sleeps — always-on apps and workers — uses the project's **compute hours**, measured in **GiB-hours**: the memory the app uses × the hours it runs. Every hour counts the memory the app **actually used** that hour, added up across its instances, or the memory **reserved** for its instance size if that is more. The reservation is small (128 MB on `bi.small`, 256 MB on `bi.base`), so in practice you pay for what the app really uses, not for the size's limit: an app that sits at 300 MB all month uses about 214 GiB-hours, whether it runs on `bi.small` or on a larger size. A [managed Redis](databases.md) counts too, by the memory it actually uses only — never more — and is billed to the project of the app that owns it. **Deploy › Usage** shows what each app used this month.
 
 A project includes **365 GiB-hours a month on Hobby** (about 512 MB running all month) and **1,460 on Pro** (about 2 GB). Apps that sleep don't count. Above the included hours, each GiB-hour is billed at **€0.02** with the next invoice (512 MB running all month above the pool is about €7.30). The project's owners get an email at 80 % and at 100 % of the included hours.
 

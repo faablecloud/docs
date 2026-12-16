@@ -33,7 +33,7 @@ process can read them while it serves.
 
 ### Managed database variables
 
-An app with a [managed database or Redis](guides/databases.md) (Hobby and Pro) also gets its connection.
+An app with a [managed database or Redis](databases.md) (Hobby and Pro) also gets its connection.
 These come as platform-managed secrets: you see them in the app's secrets, but you cannot edit or
 remove them, and they change only when the database does.
 
@@ -46,7 +46,7 @@ remove them, and they change only when the database does.
 | `FAABLE_REDIS_HOST`, `FAABLE_REDIS_PORT`, `FAABLE_REDIS_PASSWORD`                                                          | With a Redis               | The same connection, piece by piece.                                                 |
 
 An app can have a SQL database **and** a Redis at once: they are separate slots. Apps that
-[share a database](guides/databases.md) get the same values.
+[share a database](databases.md#one-database-several-apps) get the same values.
 
 ### Reserved names
 

@@ -67,7 +67,7 @@ Railway and Render are often compared with each other. Both are US container pla
 | Egress included        | 10 GB Free · 50 GB Hobby · 100 GB Pro                   | None, $0.05 per GB                   | 5 GB Hobby · 25 GB Pro, then $0.15 per GB                            |
 | Cron jobs              | ✅ [scheduled tasks](scheduled-tasks.md), Hobby and Pro | ✅                                   | ✅                                                                   |
 | Background workers     | ✅ [workers](always-on-and-workers.md), Hobby and Pro   | ✅                                   | ✅                                                                   |
-| Managed Postgres       | ❌ external ([options](guides/databases.md))            | ✅                                   | ✅; the free database expires after 30 days                          |
+| Managed Postgres       | ✅ [Hobby and Pro](databases.md), 10 €/month            | ✅                                   | ✅; the free database expires after 30 days                          |
 | Team members           | Not billed per seat                                     | Unlimited on Pro, included           | 1 on Hobby, unlimited on Pro                                         |
 | WAF                    | ✅ every plan                                           | ❌                                   | ❌                                                                   |
 | Bundled auth           | ✅                                                      | ❌                                   | ❌                                                                   |
@@ -77,7 +77,7 @@ Railway and Render are often compared with each other. Both are US container pla
 
 ## Moving from Railway
 
-A Railway service that builds from your repository moves without code changes. Connect the same repository to Faable, copy the service variables into [environment variables](environment.mdx), make sure your server listens on the `PORT` Faable provides, and push. Databases stay where they are, or move to a [managed database](guides/databases.md), and your app connects with the same connection string. Point your [custom domain](domains/custom-domain.md) at Faable when the new deploy is live.
+A Railway service that builds from your repository moves without code changes. Connect the same repository to Faable, copy the service variables into [environment variables](environment.mdx), make sure your server listens on the `PORT` Faable provides, and push. Databases stay where they are, or move to a [managed database](databases.md), and your app connects with the same connection string. Point your [custom domain](domains/custom-domain.md) at Faable when the new deploy is live.
 
 **[Get started with Faable Deploy](get-started.md)**: free, no credit card.
 

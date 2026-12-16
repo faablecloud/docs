@@ -116,7 +116,7 @@ faable deploy secrets set SECRET_KEY=$(python -c "import secrets;print(secrets.t
 
 Django's default `DATABASES` setting points at `db.sqlite3`, a file next to your code. On Faable the app's disk is ephemeral: **that file is lost on every redeploy, restart, or when the app wakes from sleep** ([why](databases.md#why-files-dont-survive)). Use a database that lives outside the app:
 
-- **On Hobby and Pro**, create a [Faable managed database](databases.md#option-1-a-faable-managed-database--postgres-or-mariadb) — PostgreSQL — in **Deploy › Databases**, pick this app, and redeploy. The app receives `FAABLE_DATABASE_URL`, with TLS already configured:
+- **On Hobby and Pro**, create a [Faable managed database](../databases.md) — PostgreSQL — in **Deploy › Databases**, pick this app, and redeploy. The app receives `FAABLE_DATABASE_URL`, with TLS already configured:
 
   ```python
   # settings.py
@@ -173,7 +173,7 @@ The task runs with the code and variables of your live deployment — the same d
   exec gunicorn <your_project>.wsgi:application --bind 0.0.0.0:$PORT
   ```
 
-  Declare it with `{ "startCommand": "sh start.sh" }` in `faable.json`, pin `gunicorn` and `celery[redis]` in `requirements.txt` (with a custom start command `gunicorn` isn't added for you), and set `APP_PROCESS=worker` on the worker app. For the broker, give the web app a [managed Redis](databases.md#redis-a-broker-for-background-jobs) (**Deploy › Databases**, engine **Redis**) and share it with the worker (**Used by › Add app**): both get `FAABLE_REDIS_URL`; set `CELERY_BROKER_URL` to it together with the reconnect settings shown in [the worker steps](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository). The [managed Postgres](#5-database) is shared the same way: the worker gets the same `FAABLE_DATABASE_URL`. The steps are in [A web app and a worker from one repository](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository).
+  Declare it with `{ "startCommand": "sh start.sh" }` in `faable.json`, pin `gunicorn` and `celery[redis]` in `requirements.txt` (with a custom start command `gunicorn` isn't added for you), and set `APP_PROCESS=worker` on the worker app. For the broker, give the web app a [managed Redis](../databases.md) (**Deploy › Databases**, engine **Redis**) and share it with the worker (**Used by › Add app**): both get `FAABLE_REDIS_URL`; set `CELERY_BROKER_URL` to it together with the reconnect settings shown in [the worker steps](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository). The [managed Postgres](#5-database) is shared the same way: the worker gets the same `FAABLE_DATABASE_URL`. The steps are in [A web app and a worker from one repository](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository).
 
 Both are available on **Hobby and Pro**.
 
