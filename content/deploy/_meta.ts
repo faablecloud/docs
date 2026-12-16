@@ -10,6 +10,7 @@ export default {
   runtime: 'Runtime',
   'scheduled-tasks': 'Scheduled Tasks & Cron',
   'always-on-and-workers': 'Always On & Workers',
+  databases: 'Managed Databases',
   http3: 'HTTP/3',
   images: 'Image Optimization',
   pricing: 'Pricing',

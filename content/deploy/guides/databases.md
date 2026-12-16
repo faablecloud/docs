@@ -1,13 +1,13 @@
 ---
 schema: faq
 title: Databases & SQLite
-description: Where to store your app's data on Faable Deploy. Why the filesystem is ephemeral, what that means for SQLite, Faable's managed Postgres and MariaDB, and how to connect an EU-hosted database like Neon or Turso in minutes.
+description: Where to store your app's data on Faable Deploy. Why the filesystem is ephemeral, what that means for SQLite, Faable's managed Postgres, MariaDB and Redis, and how to connect an EU-hosted database like Neon or Turso in minutes.
 rank: high
 ---
 
 # Databases & SQLite 💾
 
-**The short version: your app's filesystem on Faable is writable but ephemeral — anything written to disk is gone the next time your app is redeployed, restarted, or wakes from sleep. Keep your data in a database that lives outside the app.** This guide shows you how: a Faable managed Postgres or MariaDB on Hobby and Pro, or a free EU-hosted provider.
+**The short version: your app's filesystem on Faable is writable but ephemeral — anything written to disk is gone the next time your app is redeployed, restarted, or wakes from sleep. Keep your data in a database that lives outside the app.** This guide shows you how: a Faable [managed database](../databases.md) on Hobby and Pro, or a free EU-hosted provider.
 
 ## Why files don't survive
 
@@ -32,51 +32,22 @@ On Faable, that file lives on the ephemeral disk. **The app will deploy and run 
 
 > We're exploring first-class persistence for SQLite apps. Today, the options below are the supported path.
 
-## Option 1: a Faable managed database — Postgres or MariaDB
+## Option 1: a Faable managed database — Postgres, MariaDB or Redis
 
-On **Hobby and Pro**, Faable gives your app its own managed database, on servers next to it in the EU. You never handle a password or a certificate: the app receives the connection as variables.
-
-1. In your project, open **Deploy › Databases** and create a database.
-2. Pick **which app uses it**, the **engine** — **PostgreSQL** (Django, Rails, Prisma and most new apps, with `pgvector`) or **MariaDB** (MySQL-compatible: Laravel and most PHP apps) — and the **tier**.
-3. Redeploy the app. It gets `FAABLE_DATABASE_URL`, `FAABLE_DATABASE_HOST`, `FAABLE_DATABASE_PORT`, `FAABLE_DATABASE_NAME`, `FAABLE_DATABASE_USER` and `FAABLE_DATABASE_PASSWORD`. Your own variables are not touched.
-
-TLS is required and verified. The app also gets the server's CA at `FAABLE_DATABASE_CA_FILE`, and `FAABLE_DATABASE_URL` already points at it (`sslmode=verify-full` on Postgres). Most frameworks take the URL as it is:
+On **Hobby and Pro**, Faable runs a **PostgreSQL** or **MariaDB** database for your app, on servers next to it in the EU, with daily backups and TLS — and a **Redis** for job queues. You never handle a password: the app gets `FAABLE_DATABASE_URL` and most frameworks take it as it is.
 
 ```python
 # Django (settings.py), with dj-database-url
 DATABASES = {"default": dj_database_url.parse(os.environ["FAABLE_DATABASE_URL"])}
 ```
 
-```prisma
-// Prisma (schema.prisma)
-datasource db {
-  provider = "postgresql"
-  url      = env("FAABLE_DATABASE_URL")
-}
-```
+Create one from **Deploy › Databases** or with `faable deploy databases create -a <app> --engine postgres`; from 10 €/month (`db-s`). To query it from your laptop, `faable deploy databases connect -a <app>` opens it on `127.0.0.1` for `psql`, TablePlus or DBeaver. Everything else — engines and tiers, the variables, sharing a database between apps, backups, export and import, connecting from your computer — is in **[Managed databases](../databases.md)**.
 
-| Tier   | Price      | Connections | Backups kept |
-| :----- | :--------- | :---------- | :----------- |
-| `db-s` | 10 €/month | 15          | 7 days       |
-| `db-m` | 20 €/month | 40          | 30 days      |
+## Free alternatives, hosted in the EU
 
-**One database, several apps.** A worker, a cron app or a second API of the same project can use the same database: on its page, **Used by › Add app**. Each app gets the same `FAABLE_DATABASE_*` variables and restarts with them; the database is billed once. If you delete the app that created it, the database passes to another app that uses it.
+On Free, or if you'd rather keep your data with another provider, any database reachable over the network works: put its connection string in a [secret](../runtime.md). These two have free tiers and EU regions.
 
-The price is the same for both engines. The database is backed up every day, and from its page you can back it up, restore it, export it and import a dump. A Postgres query is cancelled after 30 seconds: raise it for one session with `SET statement_timeout`. When you delete the app, the database is kept for 30 days before it goes. See [pricing](../pricing.mdx).
-
-### Redis, a broker for background jobs
-
-On **Hobby and Pro**, Faable also gives an app a managed **Redis** — the queue that Celery, BullMQ or RQ workers take jobs from. It is a slot of its own: an app can have its SQL database **and** a Redis.
-
-1. **Deploy › Databases › Create database**, engine **Redis**, and pick the web app.
-2. Share it with the worker: on the Redis's page, **Used by › Add app**.
-3. Both apps get `FAABLE_REDIS_URL` (and `FAABLE_REDIS_HOST`, `FAABLE_REDIS_PORT`, `FAABLE_REDIS_PASSWORD`) and restart with them.
-
-From the CLI: `faable deploy databases create -a <web> --engine redis` and `faable deploy databases link -a <worker> --from <web> --engine redis`. Celery, BullMQ and RQ take the URL as it is; with Celery, also set the [reconnect settings](../always-on-and-workers.md#a-web-app-and-a-worker-from-one-repository) so the web process recovers when the Redis restarts.
-
-There is no tier: a Redis counts in the project's [compute hours](../always-on-and-workers.md#compute-hours) by the memory it really uses — a 50 MB queue running all month is about 36 GiB-hours. It never sleeps, it survives restarts (written to disk every second), and when it is full it refuses new jobs instead of dropping queued ones. It is a queue and a cache, not a store: there are no backups. Only the apps that use it can reach it. A project can have **2 Redis on Hobby and 10 on Pro**; creating one more answers [`redis_limit_reached`](../errors.md#redis_limit_reached).
-
-## Option 2: Neon — serverless Postgres, with a free tier
+### Option 2: Neon — serverless Postgres, with a free tier
 
 [Neon](https://neon.tech) is managed PostgreSQL with a generous free tier and EU regions (Frankfurt, and others). Postgres is the boring, correct choice for members, orders, and anything relational — and every framework speaks it.
 
@@ -118,7 +89,7 @@ const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL })
 
 **Prisma** — set `provider = "postgresql"` in `schema.prisma` and keep `url = env("DATABASE_URL")`.
 
-## Option 3: Turso — keep SQLite, hosted
+### Option 3: Turso — keep SQLite, hosted
 
 If your app is already written against SQLite and you'd rather not switch engines, [Turso](https://turso.tech) hosts your database as [libSQL](https://github.com/tursodatabase/libsql) — SQLite's dialect and semantics, served over the network. Free tier, EU regions available.
 
@@ -171,11 +142,15 @@ Your app's instance was replaced — by a deploy, a restart, or by sleeping afte
 
 ### Does Faable Deploy offer persistent disks or volumes?
 
-Not for apps deployed from your repository: their filesystem is ephemeral by design, which keeps deploys fast and rollbacks safe. Keep their data in a [managed database](#option-1-a-faable-managed-database--postgres-or-mariadb). Apps installed from the catalogue, such as [WordPress](guide-wordpress.md) and [n8n](guide-n8n.md), come with a persistent volume. For your own app, on Hobby and Pro you can give it a **managed MariaDB** from the dashboard (Deploy › Databases), billed per database (10 € `db-s`, 20 € `db-m` a month); or connect a hosted database — the EU-hosted free tiers of Neon and Turso cover most projects.
+Not for apps deployed from your repository: their filesystem is ephemeral by design, which keeps deploys fast and rollbacks safe. Keep their data in a [managed database](../databases.md). Apps installed from the catalogue, such as [WordPress](guide-wordpress.md) and [n8n](guide-n8n.md), come with a persistent volume. For your own app, on Hobby and Pro you can give it a **managed Postgres or MariaDB** from the dashboard (Deploy › Databases), billed per database (10 € `db-s`, 20 € `db-m` a month); or connect a hosted database — the EU-hosted free tiers of Neon and Turso cover most projects.
 
 ### Which database providers work with Faable?
 
-Faable's own [managed Postgres and MariaDB](#option-1-a-faable-managed-database--postgres-or-mariadb) and [Redis](#redis-a-broker-for-background-jobs) on Hobby and Pro, and any database reachable over the network: managed Postgres or MySQL, hosted SQLite/libSQL, MongoDB Atlas, Redis providers. For European hosting end to end, pick a provider with EU regions — Neon and Turso both offer them — and put the connection string in a [secret](../runtime.md).
+Faable's own [managed Postgres, MariaDB and Redis](../databases.md) on Hobby and Pro, and any database reachable over the network: managed Postgres or MySQL, hosted SQLite/libSQL, MongoDB Atlas, Redis providers. For European hosting end to end, pick a provider with EU regions — Neon and Turso both offer them — and put the connection string in a [secret](../runtime.md).
+
+### Can I connect to my Faable database from my laptop?
+
+Yes, on Hobby and Pro. Run `faable deploy databases connect -a <app>` with the [Faable CLI](../../cli.md#connect): it opens the database on `127.0.0.1` through an encrypted tunnel and prints the URL and fields for `psql`, TablePlus, DBeaver or any client. The database itself never gets a public address. See [Connect from your computer](../databases.md#connect-from-your-computer).
 
 ### Do I need to change my code to use Turso instead of local SQLite?
 
@@ -183,6 +158,7 @@ Only the connection. Turso serves libSQL — SQLite's dialect — so your schema
 
 ## Related
 
+- [Managed databases](../databases.md) — Postgres, MariaDB and Redis on Hobby and Pro, and connecting from your computer
 - [Runtime](../runtime.md) — how your app runs, restarts, and secrets
 - [Environment & Releases](../environment.mdx) — platform variables and release lifecycle
 - [Deploy Flask](guide-flask.md) · [Deploy Django](guide-django.md) · [Deploy Node.js Express](guide-express.md)
