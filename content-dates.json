@@ -453,7 +453,7 @@
   },
   "content/cli.md": {
     "published": "2026-04-08T11:37:58+02:00",
-    "modified": "2026-12-16T20:04:39.658Z"
+    "modified": "2026-12-22T10:01:35.918Z"
   },
   "content/deploy/ai-agents.mdx": {
     "published": "2026-09-12T13:03:24+02:00",
@@ -726,6 +726,26 @@
   "content/faq.mdx": {
     "published": "2026-06-27T13:49:17+02:00",
     "modified": "2026-11-03T10:49:34.417Z"
+  },
+  "content/files/browser-uploads.md": {
+    "published": "2026-12-22T10:01:35.918Z",
+    "modified": "2026-12-22T10:01:35.918Z"
+  },
+  "content/files/get-started.md": {
+    "published": "2026-12-22T10:01:35.918Z",
+    "modified": "2026-12-22T10:01:35.918Z"
+  },
+  "content/files/index.mdx": {
+    "published": "2026-12-22T10:01:35.918Z",
+    "modified": "2026-12-22T10:01:35.918Z"
+  },
+  "content/files/sdk.md": {
+    "published": "2026-12-22T10:01:35.918Z",
+    "modified": "2026-12-22T10:01:35.918Z"
+  },
+  "content/files/vercel-blob.md": {
+    "published": "2026-12-22T10:01:35.918Z",
+    "modified": "2026-12-22T10:01:35.918Z"
   },
   "content/index.mdx": {
     "published": "2026-03-31T11:42:44+02:00",

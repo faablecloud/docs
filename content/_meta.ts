@@ -21,6 +21,9 @@ export default {
   deploy: { type: 'page', title: 'Faable Deploy' },
   auth: { type: 'page', title: 'Faable Auth' },
   challenge: { type: 'page', title: 'Faable Challenge' },
+  // In a closed beta: its own sidebar, but no navbar tab (globals.css) and no
+  // tile on the home until it opens.
+  files: { type: 'page', title: 'Faable Files' },
   cli: {
     type: 'page',
     title: 'CLI',
