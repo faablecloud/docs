@@ -1364,3 +1364,39 @@ faable challenge usage                           # verifications this month agai
 | `faable challenge usage`               | Verifications this month against the plan's quota |
 
 In the MCP server (`faable mcp`, or mcp.faable.com), `list_challenge_sites` and `get_challenge_usage` are always available, and `create_challenge_site` and `update_challenge_site` are writes. `rotate_challenge_secret` is a write too, marked destructive so your client asks first: the old secret stops working at once. `delete_challenge_site` exists only on a local `faable mcp --writes`. On the hosted server, Challenge needs an OAuth connection: API keys are not accepted.
+
+## Faable Files
+
+Manage the [Faable Files](files) stores of the [active project](#projects): `faable files <stores|tokens|ls|put|rm|url|connect>`. Faable Files is in a closed beta: the commands work in the projects that are in it. They reuse your `faable login` session (or `FAABLE_TOKEN`); deploy API keys are not accepted. A store is named by its `store_…` id or its name. Every command accepts `--json`, and read-only mode (`--read-only`) refuses the ones that change something.
+
+```bash
+faable files stores list
+faable files stores create uploads
+faable files stores delete uploads              # only an empty store; asks first, --yes to skip
+faable files tokens list uploads
+faable files tokens create uploads --label api  # --kind ro for read only; printed once
+faable files tokens revoke uploads <token_id>   # asks first; --yes to skip
+faable files connect uploads --app my-api       # a token in the app as FAABLE_FILES_TOKEN
+faable files ls uploads renders/                # --cursor for the next page
+faable files put uploads ./logo.png brand/logo.png --public
+faable files url uploads invoices/2026-12.pdf --expires-in 600
+faable files rm uploads brand/logo.png          # asks first; --yes to skip
+```
+
+`connect` creates a read-write token for the store and sets it as `FAABLE_FILES_TOKEN` in the app's secrets, which restarts the app; the app has to be in the same project. Connecting the same app again replaces its token and revokes the old one, once the new one is in place. `tokens create` prints the token on stdout **only once**.
+
+`put` streams the file from disk, up to 100 MB. It is private unless `--public`; `--random-suffix` adds 16 random characters before the extension, and `--overwrite` replaces a file at that pathname. The content type comes from the extension, or `--content-type`. A public file prints its URL; a private one is read through `faable files url`, which signs a URL for an hour by default and 7 days at most.
+
+| Command                      | Description                                                  |
+| ---------------------------- | ------------------------------------------------------------ |
+| `faable files stores list`   | The project's stores, with their space used and public host  |
+| `faable files stores create` | Create a store                                               |
+| `faable files stores delete` | Delete an empty store and its tokens (confirmation, `--yes`) |
+| `faable files tokens list`   | A store's tokens, never their values                         |
+| `faable files tokens create` | Create a token (printed once)                                |
+| `faable files tokens revoke` | Revoke a token: what uses it stops at once                   |
+| `faable files connect`       | Give an app the store, as `FAABLE_FILES_TOKEN` (restarts it) |
+| `faable files ls`            | A store's files, by pathname                                 |
+| `faable files put`           | Upload a file                                                |
+| `faable files url`           | A signed URL that reads a file until it expires              |
+| `faable files rm`            | Delete files (confirmation, `--yes`)                         |

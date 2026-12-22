@@ -1,0 +1,59 @@
+---
+title: Faable Files documentation
+description: Faable Files stores your app's files — user uploads, images, documents — in the EU. Public files are served through a CDN, private ones through signed URLs, and browsers upload straight to it. Its SDK has the shape of @vercel/blob. In a closed beta.
+rank: high
+---
+
+# Faable Files
+
+**Faable Files** is where your app keeps its files: the images your users upload, the PDFs it generates, the media it serves. You put a file with one call from your server and get back a URL. Public files are served to anyone through a CDN; private ones are read only through a URL you sign, which expires.
+
+> **Faable Files is in a closed beta.** It is open to a few projects while we finish it. To join, write to [support@faable.com](mailto:support@faable.com) with the project you want to use it in.
+
+## Start here
+
+| Page                                             | What you get                                                                        |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| [Get Started](/files/get-started)                | A store, a token in your app and your first file, in a few minutes.                 |
+| [Server SDK](/files/sdk)                         | `put`, `list`, `head`, `copy`, `del` and signed URLs, every option and error.       |
+| [Uploads from a Browser](/files/browser-uploads) | Files sent from the browser straight to Faable Files, without your store token.     |
+| [Coming from Vercel Blob](/files/vercel-blob)    | What changes in your code when you move from `@vercel/blob`, and how to move files. |
+
+## How it works
+
+- **A store** holds the files of one use: `uploads`, `media`, `invoices`. A project has up to 5, and each one holds up to 5 GB.
+- **A token** gives an app access to one store: read and write, or read only. Your server keeps it as `FAABLE_FILES_TOKEN`; it never goes to a browser. On Faable, `faable files connect` puts it in your app for you.
+- **A file** has a pathname in the store, like `avatars/ana.webp`, and is either **public** or **private**:
+  - **Public** files get a URL on the store's own host, `https://<store>-<id>.files.faable.link/<pathname>`, and are served from the CDN.
+  - **Private** files have no URL. Your server signs one that reads the file until it expires: an hour by default, 7 days at most.
+- **Browsers** upload with a token of your server's making that is good for one file, one time.
+
+Files are stored in the EU.
+
+## What is served, and how
+
+Public files are made to be shown, not to run:
+
+- HTML, SVG, JavaScript and XML files are always served as **downloads**, never as pages, Every file comes with `X-Content-Type-Options: nosniff` and a `Content-Security-Policy` that blocks scripts and sandboxes it (PDFs get the policy without the sandbox, so browsers can show them). A file on a store's host cannot run a page of its own.
+- Files are served from `files.faable.link`, never from your app's domain: a file cannot read your app's cookies or act as your site.
+- The URL of a file has 16 random characters before its extension unless you turn that off, so it cannot be guessed.
+- Browsers and the CDN keep a public file for 30 days by default (`cacheControlMaxAge`). During the beta, a public file you delete or replace may still be served from the CDN until that time is up: give a shorter one to files you expect to change.
+
+## Limits
+
+| What                             | Limit                        |
+| -------------------------------- | ---------------------------- |
+| Stores per project               | 5                            |
+| Space per store                  | 5 GB                         |
+| Tokens per store                 | 5                            |
+| A file uploaded from your server | 100 MB                       |
+| A file uploaded from a browser   | 25 MB                        |
+| A signed URL                     | 7 days at most (1 h default) |
+| A browser upload token           | 1 h at most (10 min default) |
+| Calls per token                  | 600 a minute                 |
+| Files in a `list` page / a `del` | 1000 / 100                   |
+
+## Manage it
+
+- **The console**, in the dashboard at `https://dashboard.faable.com/files/<project_id>`: create and delete stores, browse their files by folder, upload, copy a file's URL (or a signed one for a private file), delete, and create or revoke tokens.
+- **The CLI**: `faable files` does the same from a terminal — see [Faable Files in the CLI](/cli#faable-files).
