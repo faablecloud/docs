@@ -1183,17 +1183,20 @@ The CLI is built to be driven by scripts, CI and AI agents. Data goes to **stdou
 - **Writes** return what they changed — the new deployment, the domain with the CNAME to create, the secret names that were added or updated (never their values). A write with nothing to do returns `{"result": "noop", "reason": "..."}`.
 - **Failures** exit with status 1 and print `{"error": {"message", "code", "status", "action"}}` on stderr.
 
-| `code`                    | Meaning                                                               |
-| :------------------------ | :-------------------------------------------------------------------- |
-| `not_logged_in`           | No credentials — run `faable login` (or set `FAABLE_TOKEN`)           |
-| `session_expired`         | The session is no longer valid — run `faable login`                   |
-| `account_suspended`       | The account cannot sign in                                            |
-| `apikey_session`          | The command needs a browser session, not an API key                   |
-| `forbidden` / `not_found` | No access to that resource, or it does not exist                      |
-| `confirmation_required`   | A destructive command ran without `--yes` and nobody could confirm it |
-| `app_required`            | The command needs `--app`                                             |
-| `name_taken`              | A new app would repeat the name of one already in the project         |
-| `usage`                   | The command line itself is wrong                                      |
+| `code`                       | Meaning                                                               |
+| :--------------------------- | :-------------------------------------------------------------------- |
+| `not_logged_in`              | No credentials — run `faable login` (or set `FAABLE_TOKEN`)           |
+| `session_expired`            | The session is no longer valid — run `faable login`                   |
+| `account_suspended`          | The account cannot sign in                                            |
+| `apikey_session`             | The command needs a browser session, not an API key                   |
+| `forbidden` / `not_found`    | No access to that resource, or it does not exist                      |
+| `confirmation_required`      | A destructive command ran without `--yes` and nobody could confirm it |
+| `app_required`               | The command needs `--app`                                             |
+| `name_taken`                 | A new app would repeat the name of one already in the project         |
+| `usage`                      | The command line itself is wrong                                      |
+| `plugin_unavailable`         | A [product](#products-and-telemetry) could not be downloaded          |
+| `plugin_verification_failed` | A downloaded product did not match what Faable published              |
+| `plugin_incompatible`        | The product needs a newer CLI — run `faable upgrade`                  |
 
 Any other `code` comes from the Faable API (for example `repository_already_linked`) and is stable too.
 
@@ -1250,6 +1253,38 @@ The installed skill matches the CLI that wrote it; run the command again after `
 **Permissions.** To let the agent read without asking each time, allow `Bash(faable:*)`. Nothing that changes Faable gets through that rule: in read-only mode such a command fails before it sends anything, and a change you asked for runs as `FAABLE_READONLY=0 faable …`, which the rule does not match — Claude Code asks you first.
 
 **MCP or the skill?** Both act with your `faable login` session and give the same answers. The MCP server suits clients without a shell (claude.ai, ChatGPT) and the hosted endpoint needs no install. With a shell, the skill uses the full CLI — every command, `jq` over the output — at about the same token cost.
+
+## Products and telemetry
+
+Some parts of the CLI are separate packages, installed the first time you use them: today, `faable challenge` (`@faable/cli-challenge`). The first command of a product downloads the version this CLI was released with and checks it against the integrity recorded in the CLI; a mismatch is refused with `plugin_verification_failed` and nothing is installed. `faable plugins list` shows what is installed and where.
+
+- **Install ahead of time**, for an image or a machine without network: `faable plugins install --all`. Set `FAABLE_PLUGINS_DIR` to choose the folder and `FAABLE_PLUGINS_OFFLINE=1` at run time so the CLI never reaches the network for a product.
+- **Updates.** In an interactive terminal the CLI checks once a day, in the background, for a newer version of an installed product, and adopts it only if npm's signature and the provenance of Faable's own release workflow verify. CI, `npx` and programs (`--json`, non-interactive mode) always stay on the versions the CLI was released with. `FAABLE_PLUGINS=frozen` or `FAABLE_PLUGINS=float` overrides that choice; `faable plugins update` checks now.
+- **Pin a version** with `FAABLE_PLUGIN_CHALLENGE=x.y.z`, or `"cli": {"challenge": "x.y.z"}` in the `faable.json` of the directory you run in.
+
+### Telemetry
+
+When a product cannot be installed — it could not be downloaded, did not verify, or needs a newer CLI — or a newer version is refused, the CLI sends one anonymous report to the Faable API, so a broken release is noticed before you have to write to support:
+
+```json
+{
+  "event": "plugin_failure",
+  "package": "@faable/cli-challenge",
+  "version": "0.1.0",
+  "cli_version": "4.68.0",
+  "code": "plugin_verification_failed",
+  "ci": false
+}
+```
+
+That is the whole report: no token, project, path or command line, and nothing else is ever sent. The CLI waits at most 1.5 seconds for it and carries on if it fails. It is never sent with `FAABLE_PLUGINS_OFFLINE=1`, nor when products come from another registry (`FAABLE_REGISTRY` or npm's `registry` setting).
+
+Turn it off with either variable:
+
+```bash
+export FAABLE_TELEMETRY=0
+export DO_NOT_TRACK=1
+```
 
 ## Command Reference
 
