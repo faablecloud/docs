@@ -1256,11 +1256,12 @@ The installed skill matches the CLI that wrote it; run the command again after `
 
 ## Products and telemetry
 
-Some parts of the CLI are separate packages, installed the first time you use them: today, `faable challenge` (`@faable/cli-challenge`). The first command of a product downloads the version this CLI was released with and checks it against the integrity recorded in the CLI; a mismatch is refused with `plugin_verification_failed` and nothing is installed. `faable plugins list` shows what is installed and where.
+Some parts of the CLI are separate packages, installed the first time you use them: `faable auth` (`@faable/cli-auth`), `faable files` (`@faable/cli-files`), `faable challenge` (`@faable/cli-challenge`) and `faable mcp` (`@faable/cli-mcp`). `faable deploy` is inside the CLI. The first command of a product downloads the version this CLI was released with and checks it against the integrity recorded in the CLI; a mismatch is refused with `plugin_verification_failed` and nothing is installed. `faable plugins list` shows what is installed and where.
 
 - **Install ahead of time**, for an image or a machine without network: `faable plugins install --all`. Set `FAABLE_PLUGINS_DIR` to choose the folder and `FAABLE_PLUGINS_OFFLINE=1` at run time so the CLI never reaches the network for a product.
 - **Updates.** In an interactive terminal the CLI checks once a day, in the background, for a newer version of an installed product, and adopts it only if npm's signature and the provenance of Faable's own release workflow verify. CI, `npx` and programs (`--json`, non-interactive mode) always stay on the versions the CLI was released with. `FAABLE_PLUGINS=frozen` or `FAABLE_PLUGINS=float` overrides that choice; `faable plugins update` checks now.
-- **Pin a version** with `FAABLE_PLUGIN_CHALLENGE=x.y.z`, or `"cli": {"challenge": "x.y.z"}` in the `faable.json` of the directory you run in.
+- **Pin a version** with `FAABLE_PLUGIN_<PRODUCT>=x.y.z` (for example `FAABLE_PLUGIN_AUTH=0.1.0`), or `"cli": {"auth": "0.1.0"}` in the `faable.json` of the directory you run in.
+- **MCP clients.** The first start of `faable mcp` (or `npx -y @faable/faable mcp`) downloads `@faable/cli-mcp`, about 0.5 MB. The progress message goes to stderr, so the client's stdio connection is not affected.
 
 ### Telemetry
 
