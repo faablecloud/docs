@@ -73,6 +73,89 @@ const { error } = await auth.signup({
 
 `signInWithPasswordless()` takes the same option. If the request needs no challenge, the callback is never called.
 
+## Hold to continue
+
+For the riskiest requests, a proof of work alone is not enough: a script running in a real browser pays it like a person would. A client can also ask those requests for a **manual challenge**. The person presses and holds a button for a moment (1.5 s) while the proof of work runs in the background.
+
+It is off by default and set per client with `signup_manual_challenge`:
+
+| Value       | What happens                                                                                                                                          |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `off`       | No manual challenge (default).                                                                                                                        |
+| `high_band` | When signup protection is `on_risk` or `always` and the request's risk score is in the high or very high band, the challenge comes as `kind: 'hold'`. |
+
+Other requests keep the invisible proof of work. Turn it on with the Management API, on `POST /client` and `POST /client/:id`:
+
+```json
+{ "signup_manual_challenge": "high_band" }
+```
+
+The server checks the hold with its own clock: an answer that comes back sooner than 1.5 s after the challenge was issued is refused, whatever the browser reports. What the browser measured of the press is recorded with the sign-up's risk score. It is a signal, not a proof.
+
+**Who shows the button:**
+
+- The [hosted login screens](hosted-login.mdx) show it in their own dialog. Nothing to do.
+- `@faable/auth-js` **3.22.0** or later shows a default dialog (English, Spanish or Catalan, from your page's `lang`), or yours with `onHoldChallenge`.
+- Older libraries cannot show it. Instead of the button, they get the hardest proof of work (21 bits), so turning this on never locks them out.
+
+The default dialog, and any dialog you build, should work like this. A pointer press counts, whether it comes from a mouse, a finger or a pen. Space or Enter held down counts too. The button takes the focus, the progress is announced to screen readers, and Escape cancels.
+
+### Your own dialog: `onHoldChallenge`
+
+`signup()`, `signupAndLogin()` and `signInWithPasswordless()` take `onHoldChallenge(challenge)`. It shows the button and resolves with what it measured of the press. `createPress` from `@faable/challenge` (the package auth-js is built on) does the measuring:
+
+```ts
+import { HoldCancelledError } from '@faable/auth-js'
+import { createPress } from '@faable/challenge'
+
+const { error } = await auth.signup({
+  email,
+  password,
+  onHoldChallenge: challenge =>
+    new Promise((resolve, reject) => {
+      const press = createPress(challenge.hold_ms ?? 1500)
+      const { button, cancel, close } = openMyHoldDialog()
+      let timer: ReturnType<typeof setTimeout> | undefined
+      button.onpointerdown = e => {
+        press.down(performance.now(), {
+          via: 'pointer',
+          pointerType: e.pointerType,
+          pressure: e.pressure,
+          trusted: e.isTrusted
+        })
+        timer = setTimeout(
+          () => {
+            const evidence = press.done(performance.now())
+            if (evidence) {
+              close()
+              resolve(evidence)
+            }
+          },
+          (challenge.hold_ms ?? 1500) + 20
+        )
+      }
+      button.onpointermove = e =>
+        press.move({ pressure: e.pressure, trusted: e.isTrusted })
+      button.onpointerup = () => {
+        clearTimeout(timer)
+        press.reset() // released too soon: start again
+      }
+      cancel.onclick = () => {
+        close()
+        reject(new HoldCancelledError())
+      }
+    })
+})
+
+if (error?.code === 'challenge_cancelled') {
+  // The person closed the dialog: nothing was sent. Let them try again.
+}
+```
+
+`press.progress(performance.now())` gives a value from 0 to 1 for a progress bar. For the keyboard, call `press.down(now, { via: 'keyboard', trusted })` on a Space or Enter `keydown` (skip `repeat`), and release it on `keyup`.
+
+**Cancelling** — reject with `HoldCancelledError`, or with any error whose `code` is `'challenge_cancelled'`. The call then returns `{ error }` with `code: 'challenge_cancelled'` and sends nothing more. The default dialog does the same on Escape or Cancel. Any other error you throw is thrown by the call.
+
 ## The badge (optional)
 
 The challenge is invisible by default. To show users that the form is protected, add an element where the badge should go. From auth-js **3.5.0**, `createClient()` finds it, including elements rendered later (a React form), and draws it. It follows the challenge on its own:
@@ -223,6 +306,18 @@ def post(path, fields):
     return res
 ```
 
+**A `hold` challenge** has `"kind": "hold"` and `"hold_ms": 1500` in `details`. It only comes to clients that declare `"challenge_support": "hold"` (which also covers `pow`). Solve the nonce as above and, once the person has held the button for `hold_ms`, send what you measured with it:
+
+```json
+"challenge": {
+  "id": "0d6c3f0e-7a1b-4c55-9f0e-2b8d3a7e9c41",
+  "nonce": "1k3x9",
+  "hold": { "ms": 1520, "via": "pointer", "pt": "touch", "moves": 3, "pv": 12, "tr": true }
+}
+```
+
+`ms` is how long the press lasted, `via` is `pointer` or `keyboard`, `pt` is the pointer type (`mouse`, `touch`, `pen`, or `null` for the keyboard), `moves` counts move events (at most 999), `pv` is the spread of the pressure ×1000 (at most 1000), and `tr` says whether every event was `isTrusted`. An answer without `hold`, with `ms` under `hold_ms`, or sooner than `hold_ms` after the challenge was issued comes back as `428 challenge_invalid` with a fresh challenge.
+
 The rules:
 
 - **Declare support** with `"challenge_support": "pow"`. Without it, `on_risk` lets your client through as before and `always` refuses it with `challenge_unsupported`. Declaring it buys nothing: a client that declares support is simply asked to solve the challenge.
@@ -260,4 +355,4 @@ The session born from that login has `challenge_passed_at` too. Both are read-on
 - [Signup](signup.md) — the sign-up endpoint and `signup()`.
 - [Passwordless](passwordless.mdx) — codes and magic links.
 - [Clients](clients.md) — where the setting lives.
-- [Error codes](errors.md#challenge_required) — `challenge_required`, `challenge_invalid`, `challenge_unsupported`, `origin_required`.
+- [Error codes](errors.md#challenge_required) — `challenge_required`, `challenge_invalid`, `challenge_unsupported`, `origin_required`. `challenge_cancelled` is auth-js's own: the person closed the [hold](#hold-to-continue) dialog.
