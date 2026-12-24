@@ -71,6 +71,10 @@ automatically when `node_modules` is missing (`npm ci` with a lockfile,
 `npm install` otherwise; `bun.lock`, `yarn.lock` and `pnpm-lock.yaml` are
 honored when the tool is available, and bun always is).
 
+The first `faable deploy` on a fresh runner also downloads the CLI's deploy
+product, `@faable/cli-deploy`, in about a second and a half. To keep it between
+runs, see [Products: in CI](../cli.md#in-ci).
+
 ## Build script
 
 If your app has a `build` step (TypeScript, Next.js, …) it is handled

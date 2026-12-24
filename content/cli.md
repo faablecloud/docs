@@ -1256,13 +1256,87 @@ The installed skill matches the CLI that wrote it; run the command again after `
 
 ## Products and telemetry
 
-Each product of the CLI is a separate package, installed the first time you use it: `faable deploy` (`@faable/cli-deploy`), `faable auth` (`@faable/cli-auth`), `faable files` (`@faable/cli-files`), `faable challenge` (`@faable/cli-challenge`) and `faable mcp` (`@faable/cli-mcp`). Help (`--help`) and `faable commands` work without installing anything. The first command of a product downloads the version this CLI was released with and checks it against the integrity recorded in the CLI; a mismatch is refused with `plugin_verification_failed` and nothing is installed. `faable plugins list` shows what is installed and where.
+Each product of the CLI is a separate package, installed the first time you use it: `faable deploy` (`@faable/cli-deploy`), `faable auth` (`@faable/cli-auth`), `faable files` (`@faable/cli-files`), `faable challenge` (`@faable/cli-challenge`) and `faable mcp` (`@faable/cli-mcp`). You install and run `@faable/faable` as before; the CLI fetches the product a command needs, under 1 MB each, and prints `Installing @faable/cli-deploy 0.1.0…` to stderr the one time it does. Help (`--help`), `faable commands` and `--read-only` checks work without installing anything.
 
-- **Install ahead of time**, for an image or a machine without network: `faable plugins install --all`. Set `FAABLE_PLUGINS_DIR` to choose the folder and `FAABLE_PLUGINS_OFFLINE=1` at run time so the CLI never reaches the network for a product.
-- **Updates.** In an interactive terminal the CLI checks once a day, in the background, for a newer version of an installed product, and adopts it only if npm's signature and the provenance of Faable's own release workflow verify. CI, `npx` and programs (`--json`, non-interactive mode) always stay on the versions the CLI was released with. `FAABLE_PLUGINS=frozen` or `FAABLE_PLUGINS=float` overrides that choice; `faable plugins update` checks now.
-- **Pin a version** with `FAABLE_PLUGIN_<PRODUCT>=x.y.z` (for example `FAABLE_PLUGIN_AUTH=0.1.0`), or `"cli": {"auth": "0.1.0"}` in the `faable.json` of the directory you run in.
-- **CI.** The first `faable deploy` on a runner with an empty cache downloads `@faable/cli-deploy`, under 1 MB, in about a second and a half; later runs that keep the CLI's cache folder (`~/.cache/faable` on Linux, or `$XDG_CACHE_HOME/faable`) skip it. To avoid the download altogether, run `faable plugins install deploy` while building the runner image.
-- **MCP clients.** The first start of `faable mcp` (or `npx -y @faable/faable mcp`) downloads `@faable/cli-mcp`, about 0.5 MB. The progress message goes to stderr, so the client's stdio connection is not affected.
+Every product is checked before it runs: the version the CLI was released with must match the integrity recorded in the CLI, and a mismatch is refused with `plugin_verification_failed` and nothing is installed.
+
+### Which version runs
+
+| Where the CLI runs                                                                                | Product version                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI (`CI`, `GITHUB_ACTIONS` or `GITLAB_CI` set), `npx`, `--json`, `--non-interactive`, no terminal | **The one this CLI was released with.** The same CLI version always runs the same products, and never updates them                                                                                                                                                                                                               |
+| A person's terminal (`npm install -g`)                                                            | **The newest compatible release.** Once a day, in the background, the CLI checks npm and installs a newer version only if it has been published for 6 hours, is not deprecated, and npm's signature and the provenance of Faable's release workflow verify. The command running keeps its version; the next one says it switched |
+
+`FAABLE_PLUGINS=frozen` or `FAABLE_PLUGINS=float` overrides the choice, and `faable plugins update` checks now. When Faable withdraws a version (deprecates it on npm), a terminal that adopted it goes back to the released one.
+
+### Pin a version
+
+Set `FAABLE_PLUGIN_<PRODUCT>=x.y.z`, for example `FAABLE_PLUGIN_DEPLOY=0.1.0`, or add the version to the `faable.json` of the directory you run in:
+
+```json
+{
+  "cli": { "deploy": "0.1.0" }
+}
+```
+
+A pinned version is verified like a newer one, against npm's signature and Faable's provenance. With `--non-interactive` only the variable counts, since a program driving the CLI may run from any directory.
+
+To pin everything at once, pin the CLI itself: `npx @faable/faable@5.0.0 deploy` always runs the same products.
+
+### Where they are installed
+
+Products live in a cache, apart from `~/.faable` (your session and settings), and the folder can be deleted at any time:
+
+- `$FAABLE_PLUGINS_DIR`, if set;
+- otherwise your cache folder: `~/.cache/faable/plugins` on Linux (`$XDG_CACHE_HOME/faable/plugins` when that is set), `~/Library/Caches/faable/plugins` on macOS, `%LOCALAPPDATA%\faable\plugins` on Windows;
+- otherwise a folder in the system's temporary directory.
+
+`faable plugins path` prints the folder in use and every folder the CLI looks in.
+
+### In CI
+
+Nothing to set up: the first `faable deploy` on a runner with an empty cache downloads `@faable/cli-deploy` in about a second and a half, a small part of a deploy. To skip even that, keep the products between runs with the CI's cache. In GitHub Actions:
+
+```yaml
+- uses: actions/cache@v6
+  with:
+    path: ${{ runner.temp }}/faable-plugins
+    key: faable-plugins-${{ github.run_id }}
+    restore-keys: faable-plugins-
+- run: npx @faable/faable@latest deploy
+  env:
+    FAABLE_PLUGINS_DIR: ${{ runner.temp }}/faable-plugins
+```
+
+Keep the folder outside your repository's checkout, as above: `faable deploy` uploads the working directory. On a runner image you build yourself, run `faable plugins install deploy` (or `--all`) while building it instead.
+
+### Without network
+
+For a Docker image or a machine that cannot reach npm, install the products while it still can, then forbid the CLI from reaching the network for them at run time:
+
+```bash
+faable plugins install --all            # while building
+export FAABLE_PLUGINS_OFFLINE=1         # when running
+```
+
+A product that is missing then fails with `plugin_unavailable` instead of trying to download it. Products come from npm's registry, or from the one in `FAABLE_REGISTRY` or npm's `registry` setting; `HTTPS_PROXY` is honored.
+
+### MCP clients
+
+The first start of `faable mcp` (or `npx -y @faable/faable mcp`) downloads `@faable/cli-mcp`, about 0.5 MB, and each tool's product the first time it is called. Progress messages go to stderr, so the client's stdio connection is not affected.
+
+### The `faable plugins` commands
+
+| Command                             | What it does                                                                                                |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `faable plugins list`               | The products, their version and where they are installed                                                    |
+| `faable plugins install [product…]` | Install now, at the version this CLI was released with (`--all` for every one, `--force` to download again) |
+| `faable plugins update [product…]`  | Check now for newer versions (a terminal does it once a day on its own)                                     |
+| `faable plugins doctor`             | Check that every installed product is the one this CLI was released with, file by file                      |
+| `faable plugins prune`              | Delete versions this CLI no longer uses (never the one in use, nor one used in the last 7 days)             |
+| `faable plugins path`               | Where products are installed, and every folder the CLI looks in                                             |
+
+All of them take `--json`. They change nothing in Faable, so they also run with `--read-only`.
 
 ### Telemetry
 
