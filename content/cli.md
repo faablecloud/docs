@@ -1041,6 +1041,12 @@ faable auth clients update my-app --inherit-fields                 # use the ten
 
 A field is `key`, `key:string[:max_length]` or `key:enum:a,b,c`, and adding a key that is already declared replaces it. `--fields-json '[…]'` sets the whole list at once. A client's own list replaces the tenant's for that app. `faable auth clients get` shows which fields apply.
 
+And its [signup protection](auth/signup-protection.md): `--signup-protection off|on_risk|always` (also on `create`), and `--manual-challenge off|high_band`, which asks the riskiest sign-ups and codes to [press and hold a button](auth/signup-protection.md#hold-to-continue) on top of the proof of work. `get` prints both.
+
+```bash
+faable auth clients update my-app --signup-protection on_risk --manual-challenge high_band
+```
+
 ### Webhooks
 
 Signed HTTPS notifications of tenant events (`user.created`, `team.member.added`…) to your server. See [Webhooks](auth/extensibility/webhooks.md) for the events and how to verify them.

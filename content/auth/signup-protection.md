@@ -84,11 +84,12 @@ It is off by default and set per client with `signup_manual_challenge`:
 | `off`       | No manual challenge (default).                                                                                                                        |
 | `high_band` | When signup protection is `on_risk` or `always` and the request's risk score is in the high or very high band, the challenge comes as `kind: 'hold'`. |
 
-Other requests keep the invisible proof of work. Turn it on with the Management API, on `POST /client` and `POST /client/:id`:
+Other requests keep the invisible proof of work. Turn it on:
 
-```json
-{ "signup_manual_challenge": "high_band" }
-```
+- **Dashboard** — **Auth → Clients →** your client **→ Security** tab, **Hold to continue**.
+- **CLI** — `faable auth clients update <client_id> --manual-challenge high_band`. `get` prints a `Manual challenge:` line.
+- **MCP** — `update_auth_client_signup_protection` takes `manual_challenge` (`off` or `high_band`), with or without `mode`. `list_auth_clients` returns each client's `signup_manual_challenge`.
+- **Management API** — `"signup_manual_challenge": "high_band"` on `POST /client/:id`. A new client starts `off`: set it once the client exists.
 
 The server checks the hold with its own clock: an answer that comes back sooner than 1.5 s after the challenge was issued is refused, whatever the browser reports. What the browser measured of the press is recorded with the sign-up's risk score. It is a signal, not a proof.
 
