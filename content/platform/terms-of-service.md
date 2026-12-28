@@ -1,6 +1,6 @@
 ---
 title: Terms of Service
-description: The agreement between you and Faable Cloud for using Faable Deploy and Faable Auth — accounts, plans and billing, acceptable use, service levels, liability, termination, and governing law.
+description: The agreement between you and Faable Cloud for using Faable Deploy, Faable Auth and Faable Challenge — accounts, plans and billing, acceptable use, service levels, liability, termination, and governing law.
 rank: low
 ---
 
@@ -8,7 +8,7 @@ rank: low
 
 **Last updated:** 28 October 2026
 
-These Terms of Service (this "Agreement") govern your access to and use of the Faable cloud platform — including our websites, dashboard, APIs, CLI, Faable Deploy, Faable Auth, and any related services (together, the "Services") — provided by **Faable Cloud SLU** ("Faable", "we", "us", "our").
+These Terms of Service (this "Agreement") govern your access to and use of the Faable cloud platform — including our websites, dashboard, APIs, CLI, Faable Deploy, Faable Auth, Faable Challenge, and any related services (together, the "Services") — provided by **Faable Cloud SLU** ("Faable", "we", "us", "our").
 
 By creating an account, accessing, or using the Services, you confirm that you have read, understood, and agree to be bound by this Agreement. If you do not agree, do not use the Services.
 

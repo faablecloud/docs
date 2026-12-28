@@ -6,9 +6,9 @@ rank: low
 
 # Privacy Policy
 
-**Last updated:** 19 October 2026
+**Last updated:** 28 December 2026
 
-This Privacy Policy explains how **Faable Cloud SLU** ("Faable", "we", "us") handles personal data when you visit our websites, create a Faable account, and use Faable Deploy and Faable Auth (together, the "Services").
+This Privacy Policy explains how **Faable Cloud SLU** ("Faable", "we", "us") handles personal data when you visit our websites, create a Faable account, and use Faable Deploy, Faable Auth and Faable Challenge (together, the "Services").
 
 We are a European company running European infrastructure. Your applications and the identities your applications manage are stored in European datacenters and governed by the EU General Data Protection Regulation (GDPR) and Spanish data protection law (LOPDGDD).
 
@@ -27,7 +27,7 @@ This is the most important distinction in this document, because Faable handles 
 
 **We are the _controller_ of your relationship with us.** When you sign up, pay for a plan, open a support ticket, or browse our websites, we decide why and how that data is processed. Sections 3 to 9 describe this.
 
-**We are a _processor_ for the data your application puts into the platform.** The end users who log in through Faable Auth, and the personal data your deployed app stores or transmits, belong to **you**. You are the controller; we process that data only on your documented instructions, to run the Services you asked us to run. Section 10 describes this.
+**We are a _processor_ for the data your application puts into the platform.** The end users who log in through Faable Auth, the visitors of the forms you protect with Faable Challenge, and the personal data your deployed app stores or transmits, belong to **you**. You are the controller; we process that data only on your documented instructions, to run the Services you asked us to run. Section 10 describes this.
 
 ## 3. What we collect and why
 
@@ -67,6 +67,8 @@ A limited number of support vendors listed in section 7 are established outside 
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | Account and team data                                       | For as long as your account is active, then deleted or anonymised within **30 days** of account closure |
 | Customer content (apps, deployments, artifacts, Auth users) | Deleted within **30 days** of account closure or on your request — see section 10                       |
+| Faable Challenge challenges and response tokens             | **5 minutes**, then deleted automatically                                                               |
+| Faable Challenge verification log                           | **30 days** on every plan, then deleted automatically                                                   |
 | Invoices and accounting records                             | **6 years**, as required by Spanish commercial and tax law                                              |
 | Build and deployment logs                                   | Up to **90 days**                                                                                       |
 | Platform and security logs                                  | Up to **12 months** where needed to investigate abuse and security incidents                            |
@@ -80,19 +82,19 @@ When a retention period ends, data is deleted or irreversibly anonymised. Deleti
 
 We use a small set of specialised providers. Each is bound by a data processing agreement holding them to the same obligations we accept towards you.
 
-| Provider                    | Purpose                                                                                                  | Data involved                                                                     | Location |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------- |
-| **Amazon Web Services**     | Container registry and DNS                                                                               | Container images of your apps, DNS lookups                                        | EU       |
-| **MongoDB Atlas**           | Managed database for the platform                                                                        | Account and project records, and the identities your apps manage with Faable Auth | EU       |
-| **Backblaze B2**            | Object storage for build artifacts and backups                                                           | Build artifacts, database backups                                                 | EU       |
-| **DigitalOcean**            | Network gateways that carry traffic into our infrastructure                                              | IP addresses; traffic passes through still encrypted and is not stored            | EU       |
-| **Fastly**                  | Content delivery for our websites and dashboard                                                          | IP addresses, request metadata                                                    | Global   |
-| **PostHog (EU Cloud)**      | Product analytics on our websites and dashboard                                                          | Pseudonymous usage events                                                         | EU       |
-| **Sentry**                  | Error and performance monitoring                                                                         | Stack traces, request metadata, account identifier                                | EU/US    |
-| **Postmark**                | Account and service email (verification, invitations, deployment notifications), product news and offers | Email address, message content, delivery and open events                          | US       |
-| **Stripe**                  | Payment processing and invoicing                                                                         | Billing details, payment method (card data held by Stripe, not by us)             | EU/US    |
-| **GitHub**                  | Source-control integration and deployment triggers                                                       | Repository metadata, commit and webhook data                                      | US       |
-| **Google (Analytics, Ads)** | Marketing measurement on our public websites only                                                        | Pseudonymous website analytics, conversion events                                 | EU/US    |
+| Provider                    | Purpose                                                                                                  | Data involved                                                                           | Location |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------- |
+| **Amazon Web Services**     | Container registry and DNS                                                                               | Container images of your apps, DNS lookups                                              | EU       |
+| **MongoDB Atlas**           | Managed database for the platform                                                                        | Account and project records, and the identities your apps manage with Faable Auth       | EU       |
+| **Backblaze B2**            | Object storage for build artifacts and backups                                                           | Build artifacts, database backups                                                       | EU       |
+| **DigitalOcean**            | Network gateways that carry traffic into our infrastructure                                              | IP addresses; traffic passes through still encrypted and is not stored                  | EU       |
+| **Fastly**                  | Content delivery for our websites and dashboard; edge of the Faable Challenge API (challenge.faable.com) | IP addresses, request metadata, including those of the visitors of your protected forms | Global   |
+| **PostHog (EU Cloud)**      | Product analytics on our websites and dashboard                                                          | Pseudonymous usage events                                                               | EU       |
+| **Sentry**                  | Error and performance monitoring                                                                         | Stack traces, request metadata, account identifier                                      | EU/US    |
+| **Postmark**                | Account and service email (verification, invitations, deployment notifications), product news and offers | Email address, message content, delivery and open events                                | US       |
+| **Stripe**                  | Payment processing and invoicing                                                                         | Billing details, payment method (card data held by Stripe, not by us)                   | EU/US    |
+| **GitHub**                  | Source-control integration and deployment triggers                                                       | Repository metadata, commit and webhook data                                            | US       |
+| **Google (Analytics, Ads)** | Marketing measurement on our public websites only                                                        | Pseudonymous website analytics, conversion events                                       | EU/US    |
 
 We will update this table before adding a new sub-processor that handles personal data. Write to [privacy@faable.com](mailto:privacy@faable.com) if you want to be notified of changes.
 
@@ -128,6 +130,14 @@ When you use Faable Auth to authenticate your own users, or deploy an applicatio
 
 **What Faable Auth stores about your end users.** Typically an email address, a hashed password where you use database connections, profile attributes returned by the identity provider, verification state, and authentication events. What exactly is stored depends on the connections and the user metadata you configure.
 
+**What Faable Challenge processes about your visitors.** When a visitor loads a form protected by Faable Challenge, the widget asks `challenge.faable.com` for a proof-of-work challenge, solves it in the browser, and your backend verifies the resulting token. To do this we process:
+
+- the visitor's **IP address** and **User-Agent**, and the **origin** and **action** of the page;
+- **browser signals** used to tell automated browsers from people: whether the browser reports automation, its brands, the number of plugins and languages, window size, notification permission, number of CPU cores, and counters of how the page was used (field focus, whether there was a key press or paste, number of pointer moves). We **never** collect what is typed, where it is typed, or the content of the form;
+- the outcome of each verification (success or failure, difficulty, signals) and the IP address your backend sends with it, if any.
+
+We process this data only to protect your forms against bots and abuse, to rate-limit abusive traffic, and to count verifications against your plan's quota. Challenges and tokens are deleted after **5 minutes**; the verification log you see in the console is deleted after **30 days**; usage counters per project and month contain no personal data. The widget sets **no cookies** and stores nothing in the visitor's browser. The data is stored on our own infrastructure in the European Union; requests to `challenge.faable.com` pass through Fastly's edge (section 7). IP reputation lists are kept on our own infrastructure: visitor IP addresses are not sent to third parties to be checked.
+
 **Our commitments as processor:**
 
 - We act only on your documented instructions, including for international transfers.
@@ -140,7 +150,9 @@ When you use Faable Auth to authenticate your own users, or deploy an applicatio
 
 **Data Processing Agreement.** The commitments above form our DPA and are incorporated into the [Terms of Service](terms-of-service.md). If your organisation requires a countersigned DPA, request one at [privacy@faable.com](mailto:privacy@faable.com).
 
-**Your responsibility.** You are responsible for having a legal basis for the data you push into the platform, for informing your own users, and for not storing categories of data your application is not equipped to handle.
+**Your responsibility.** As controller, you are solely responsible for the personal data you process through the Services: for having a legal basis for it, for informing your own users and visitors (including that your forms are protected by Faable Challenge), for answering their requests, and for not storing categories of data your application is not equipped to handle. We process that data only on your instructions and do not decide its purposes.
+
+**Liability.** Our liability in connection with this section is subject to the exclusions and limits of the [Terms of Service](terms-of-service.md) (sections 8 and 10), to the maximum extent permitted by law. Nothing here limits the rights that data subjects have directly under the GDPR.
 
 ## 11. Security
 
