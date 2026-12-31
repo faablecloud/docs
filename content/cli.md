@@ -1145,7 +1145,7 @@ The tools expose **reads plus one deploy** by default:
 
 When a deploy failed, `get_deployment` also says whose side it is on: `user` (your code, configuration or repository) or `platform` (Faable's).
 
-`faable mcp --writes` adds the reversible writes: `create_app` (from a GitHub repository, first deploy included; with `wait`, until it is live), `set_secrets`, `add_domain` (`www` adds the root and its `www` as a pair), `attach_domain` (link a domain of the project to an app, e.g. one whose app was deleted), `set_domain_redirect` (redirect a domain to another of the project, or stop it), `redeploy`, `cancel_deployment`, `configure_repo` and `link_repo` (link a repository to an app that already exists), `add_waf_rule` and `remove_waf_rule` (an edge rule by path, user-agent, query parameter or `client_ip`: deny, sink, monitor, limit or allow); for Faable Auth, `suspend_auth_user`, `reinstate_auth_user`, `revoke_auth_sessions`, `send_password_setup` and `update_auth_client_fields` (which profile fields an application accepts — only that, never its URLs). The local server also has the role and API writes — `create_auth_role`, `update_auth_role_permissions`, `update_auth_user_roles`, `create_auth_api` and `update_auth_api` (token lifetime, RBAC, the `roles` and `teams` claims), and the login-method writes `create_auth_connection` (the client secret never goes in a command line and never comes back) and `update_auth_connection` (on or off) —, which the hosted server never exposes: they change what your users' tokens carry and who can log in. Only the local server has `deploy_directory`, which uploads a folder of your machine you name by its absolute path, and `delete_app`, the one destructive tool: it deletes an app with its deployments and secrets — its domains stay in the project, linked to no app — and is marked destructive so your client asks before running it. The local server can also delete a [Challenge site](#faable-challenge). Deleting domains, secrets or users stays in the CLI and the dashboard. The hosted server deletes nothing. Its one destructive tool is `rotate_challenge_secret`, which replaces a leaked Challenge secret.
+`faable mcp --writes` adds the reversible writes: `create_app` (from a GitHub repository, first deploy included; with `wait`, until it is live), `set_secrets`, `add_domain` (`www` adds the root and its `www` as a pair), `attach_domain` (link a domain of the project to an app, e.g. one whose app was deleted), `set_domain_redirect` (redirect a domain to another of the project, or stop it), `redeploy`, `cancel_deployment`, `configure_repo` and `link_repo` (link a repository to an app that already exists), `add_waf_rule` and `remove_waf_rule` (an edge rule by path, user-agent, query parameter or `client_ip`: deny, sink, monitor, limit or allow); for Faable Auth, `suspend_auth_user`, `reinstate_auth_user`, `revoke_auth_sessions`, `send_password_setup` and `update_auth_client_fields` (which profile fields an application accepts — only that, never its URLs); for [Faable Flags](#faable-flags), `set_flags_state`, `create_flag`, `update_flag` and `update_flag_preview_users`. The local server also has the role and API writes — `create_auth_role`, `update_auth_role_permissions`, `update_auth_user_roles`, `create_auth_api` and `update_auth_api` (token lifetime, RBAC, the `roles` and `teams` claims), and the login-method writes `create_auth_connection` (the client secret never goes in a command line and never comes back) and `update_auth_connection` (on or off) —, which the hosted server never exposes: they change what your users' tokens carry and who can log in. Only the local server has `deploy_directory`, which uploads a folder of your machine you name by its absolute path, and `delete_app`, the one destructive tool: it deletes an app with its deployments and secrets — its domains stay in the project, linked to no app — and is marked destructive so your client asks before running it. The local server can also delete a [Challenge site](#faable-challenge) or a [feature flag](#faable-flags), and revoke a Flags key. Deleting domains, secrets or users stays in the CLI and the dashboard. The hosted server deletes nothing. Its one destructive tool is `rotate_challenge_secret`, which replaces a leaked Challenge secret.
 
 With an API key, the hosted server reaches the Faable Auth tenants of the key's own project, with a narrower set of permissions: it can read users, logins, sessions, settings, roles and APIs, suspend and reinstate users, end sessions, send password emails and update an application's settings (the MCP only sets its profile fields) — never delete anything or change the tenant itself.
 
@@ -1262,7 +1262,7 @@ The installed skill matches the CLI that wrote it; run the command again after `
 
 ## Products and telemetry
 
-Each product of the CLI is a separate package, installed the first time you use it: `faable deploy` (`@faable/cli-deploy`), `faable auth` (`@faable/cli-auth`), `faable files` (`@faable/cli-files`), `faable challenge` (`@faable/cli-challenge`) and `faable mcp` (`@faable/cli-mcp`). You install and run `@faable/faable` as before; the CLI fetches the product a command needs, under 1 MB each, and prints `Installing @faable/cli-deploy 0.1.0…` to stderr the one time it does. Help (`--help`), `faable commands` and `--read-only` checks work without installing anything.
+Each product of the CLI is a separate package, installed the first time you use it: `faable deploy` (`@faable/cli-deploy`), `faable auth` (`@faable/cli-auth`), `faable files` (`@faable/cli-files`), `faable challenge` (`@faable/cli-challenge`), `faable flags` (`@faable/cli-flags`) and `faable mcp` (`@faable/cli-mcp`). You install and run `@faable/faable` as before; the CLI fetches the product a command needs, under 1 MB each, and prints `Installing @faable/cli-deploy 0.1.0…` to stderr the one time it does. Help (`--help`), `faable commands` and `--read-only` checks work without installing anything.
 
 Every product is checked before it runs: the version the CLI was released with must match the integrity recorded in the CLI, and a mismatch is refused with `plugin_verification_failed` and nothing is installed.
 
@@ -1481,6 +1481,55 @@ faable challenge usage                           # verifications this month agai
 | `faable challenge usage`               | Verifications this month against the plan's quota |
 
 In the MCP server (`faable mcp`, or mcp.faable.com), `list_challenge_sites` and `get_challenge_usage` are always available, and `create_challenge_site` and `update_challenge_site` are writes. `rotate_challenge_secret` is a write too, marked destructive so your client asks first: the old secret stops working at once. `delete_challenge_site` exists only on a local `faable mcp --writes`. On the hosted server, Challenge needs an OAuth connection: API keys are not accepted.
+
+## Faable Flags
+
+Turn features of your apps on and off without a deploy: `faable flags <list|get|set|create|update|delete|history|spaces|preview-users|keys>`, on the [active project](#projects). Faable Flags is in a closed beta: the commands work in the projects that are in it, and answer `not_available` in the others. They reuse your `faable login` session (or `FAABLE_TOKEN`); deploy API keys are not accepted, because each change is recorded with the person who made it. Every command accepts `--json`, and read-only mode (`--read-only`) refuses the ones that change something.
+
+A flag is in one of three states:
+
+| State     | Who gets the feature                       |
+| --------- | ------------------------------------------ |
+| `off`     | Nobody                                     |
+| `preview` | Only the preview users of the flag's space |
+| `on`      | Every user of your app                     |
+
+A change reaches your apps within seconds. **`on` opens the feature to all your users**, with no deploy in between.
+
+```bash
+faable flags list --tag checkout --state preview
+faable flags set new-checkout new-cart --state preview
+faable flags set --tag checkout --state on       # every flag with the tag
+faable flags create new-checkout --description "New checkout page" --tag checkout
+faable flags update new-checkout --tag checkout --tag q1   # replaces the tags; --clear-tags removes them
+faable flags delete new-checkout                 # it has to be off; asks first, --yes to skip
+faable flags history --flag new-checkout
+faable flags preview-users add user_123 --label "Ana"
+faable flags preview-users remove user_123
+faable flags keys create --name "shop api"       # prints the secret once
+```
+
+`set` prints each flag before and after. It changes all of them or none: a key that does not exist, or a tag no flag has, is an error. If somebody else changes one of the flags at the same moment, it fails with `state_changed`, says what changed, and sets nothing. Run it again if the change still applies.
+
+Flags live in spaces, each with its own preview users and keys. With only one space in the project there is nothing to choose; with several, pass `--space <id or name>`.
+
+| Command                                     | Description                                                      |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| `faable flags list`                         | The flags of a space, by `--tag` and `--state`                   |
+| `faable flags get`                          | One flag: state, description, tags, last change                  |
+| `faable flags set`                          | Set the state of several flags, by key or by `--tag`             |
+| `faable flags create`                       | Create a flag; it starts `off`                                   |
+| `faable flags update`                       | Change a flag's description or tags                              |
+| `faable flags delete`                       | Delete a flag that is `off` (confirmation, `--yes`)              |
+| `faable flags history`                      | Who changed what, newest first                                   |
+| `faable flags spaces list`, `get`, `create` | The project's spaces                                             |
+| `faable flags preview-users list`           | Who gets the flags in `preview`                                  |
+| `faable flags preview-users add`, `remove`  | Add or remove some; the others stay (`update` does both at once) |
+| `faable flags keys list`                    | The keys your apps read flags with, never their secret           |
+| `faable flags keys create`                  | A `server` key (secret shown once) or a `web` one (`--kind web`) |
+| `faable flags keys revoke`                  | Revoke a key (confirmation, `--yes`)                             |
+
+In the MCP server (`faable mcp`, or mcp.faable.com), `list_flag_spaces`, `list_flags` and `list_flag_changes` are always available, and `set_flags_state` (several keys, or a tag), `create_flag`, `update_flag` and `update_flag_preview_users` are writes. `delete_flag` and `revoke_flag_key` exist only on a local `faable mcp --writes`. On the hosted server, Flags needs an OAuth connection: API keys are not accepted.
 
 ## Faable Files
 
