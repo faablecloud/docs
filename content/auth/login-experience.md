@@ -98,6 +98,16 @@ Under **Login Experience → Screen**, **Ask for the email first** turns the log
 
 Nothing is looked up between the two steps. The address is carried on the login, not resolved to a user, so the first screen cannot be used to find out which addresses have an account.
 
+## Put the password behind a link
+
+If most people sign in with an emailed code or a social account, the password form takes up space they do not need. Under **Login Experience → Screen**, **Password behind a link** removes it from the login screen and leaves a small **Sign in with a password** link in the footer. The link opens the password form, and from there **Other ways to sign in** goes back.
+
+This changes where the form is, not who can use it: the password keeps working. To stop accepting it, disable the database connection instead.
+
+The form stays on the screen in two cases: when the password is the only method left, and when **Remember the last method** is on and that browser last signed in with a password.
+
+Over the API it is `login_methods.password_login`: `form` (the default) or `link`.
+
 ## Remember the last method
 
 **Remember the last method** moves the method a returning browser used last time to the top of the screen, with a _Last used_ tag. The hosted screen remembers it in a first-party cookie on your auth domain; whether to act on it is decided by this setting on the server, so turning it off is immediate and complete.
