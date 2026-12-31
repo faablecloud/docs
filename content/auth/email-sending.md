@@ -12,7 +12,7 @@ Faable Auth sends email on your behalf: access codes, email verification, passwo
 Every message uses **your tenant's name as the display name** and a Faable address as the envelope:
 
 ```txt
-From: Acme <no-reply@auth.faable.com>
+From: Acme <no-reply@faableauth.com>
 ```
 
 You do not need to configure anything, prove domain ownership, or add DNS records. The sending domain is authenticated by Faable with DKIM, a dedicated Return-Path and a `DMARC` policy of `reject`, which is what keeps these messages out of spam and stops anyone spoofing them.
