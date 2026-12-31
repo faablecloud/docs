@@ -37,7 +37,7 @@ Every challenge starts at **18 bits** — about 260,000 hashes on average, aroun
 - it comes from a **datacenter IP address**, not a home or mobile network;
 - its **User-Agent is malformed**, the kind a templated script sends and a browser never does.
 
-Each extra bit doubles the expected work. The server sets the difficulty; the browser cannot choose it. The signals that applied come back to your server in the verify response, so you can weigh them too.
+Each extra bit doubles the expected work. The server sets the difficulty; the browser cannot choose it. The signals that applied come back to your server in the verify response, with a [bot score](/challenge/verify#bot-score) from 0 to 100 that adds them up.
 
 ## Compared with a classic CAPTCHA
 
