@@ -27,7 +27,7 @@ In the [Faable Dashboard](https://dashboard.faable.com), create a **Client** for
 - **Allowed Logout URLs:** `http://localhost:3000`.
 - **Allowed Web Origins:** `http://localhost:3000`.
 
-Note your **auth domain** (`your-domain.auth.faable.link`) and **Client ID**. Browser apps are public clients — no client secret is involved.
+Note your **auth domain** (`your-domain.faableauth.com`) and **Client ID**. Browser apps are public clients — no client secret is involved.
 
 You also need **Node.js 22.22+ or 24.15+**, the versions Nuxt 4 supports.
 
@@ -61,7 +61,7 @@ export default defineNuxtConfig({
 
 ```bash
 # .env
-NUXT_PUBLIC_FAABLE_AUTH_DOMAIN=your-domain.auth.faable.link
+NUXT_PUBLIC_FAABLE_AUTH_DOMAIN=your-domain.faableauth.com
 NUXT_PUBLIC_FAABLE_AUTH_CLIENT_ID=YOUR_CLIENT_ID
 ```
 

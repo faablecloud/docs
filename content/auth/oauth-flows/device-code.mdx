@@ -64,7 +64,7 @@ When the user runs `yourcli login`, ask Faable for a code pair:
 
 ```bash
 curl --request POST \
-  --url 'https://your-domain.auth.faable.link/oauth/device/code' \
+  --url 'https://your-domain.faableauth.com/oauth/device/code' \
   --header 'content-type: application/json' \
   --data '{
     "client_id": "YOUR_CLIENT_ID",
@@ -79,8 +79,8 @@ curl --request POST \
 {
   "device_code": "GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS",
   "user_code": "ABCD-1234",
-  "verification_uri": "https://your-domain.auth.faable.link/activate",
-  "verification_uri_complete": "https://your-domain.auth.faable.link/activate?user_code=ABCD-1234",
+  "verification_uri": "https://your-domain.faableauth.com/activate",
+  "verification_uri_complete": "https://your-domain.faableauth.com/activate?user_code=ABCD-1234",
   "expires_in": 300,
   "interval": 5
 }
@@ -101,7 +101,7 @@ Print the `user_code` and open `verification_uri_complete` in the default browse
 
 ```
 $ yourcli login
-Opening https://your-domain.auth.faable.link/activate?user_code=ABCD-1234
+Opening https://your-domain.faableauth.com/activate?user_code=ABCD-1234
 Confirm this code in your browser: ABCD-1234
 Waiting for approval...
 ```
@@ -121,7 +121,7 @@ While the user approves, poll the token endpoint every `interval` seconds:
 
 ```bash
 curl --request POST \
-  --url 'https://your-domain.auth.faable.link/oauth/token' \
+  --url 'https://your-domain.faableauth.com/oauth/token' \
   --header 'content-type: application/json' \
   --data '{
     "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
@@ -166,7 +166,7 @@ The full loop — request codes, open the browser, poll, and land on a session. 
 ```ts
 import os from 'os'
 
-const AUTH_DOMAIN = 'https://your-domain.auth.faable.link'
+const AUTH_DOMAIN = 'https://your-domain.faableauth.com'
 const CLIENT_ID = 'YOUR_CLIENT_ID'
 
 async function loginCommand() {

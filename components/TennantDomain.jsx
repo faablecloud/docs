@@ -1,6 +1,6 @@
 export function TennantDomain({ url = '', domainOnly = false }) {
   if (domainOnly) {
-    return <>your-domain.auth.faable.link</>
+    return <>your-domain.faableauth.com</>
   }
-  return <>https://your-domain.auth.faable.link{url}</>
+  return <>https://your-domain.faableauth.com{url}</>
 }

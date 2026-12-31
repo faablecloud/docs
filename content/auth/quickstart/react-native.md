@@ -69,7 +69,7 @@ The `faableloginexpo` scheme is the `scheme` field in `app.json`; use your own. 
 Put your tenant domain and client id in `.env`. Expo inlines `EXPO_PUBLIC_*` variables when it starts, so restart it after a change.
 
 ```bash
-EXPO_PUBLIC_FAABLE_AUTH_DOMAIN=https://<account_id>.auth.faable.link
+EXPO_PUBLIC_FAABLE_AUTH_DOMAIN=https://<account_id>.faableauth.com
 EXPO_PUBLIC_FAABLE_AUTH_CLIENT_ID=<xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx>
 # Optional: your API identifier, so the access token is accepted by your API
 EXPO_PUBLIC_FAABLE_AUTH_AUDIENCE=

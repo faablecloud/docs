@@ -20,7 +20,7 @@ SAML needs the **Pro** plan.
 3. Switch **Sign in with SAML** on.
 4. Give the application the three values the section now shows:
    - **Metadata URL** — most apps import everything from it, signing certificate included.
-   - **Identity Provider Entity ID** — your tenant's issuer, e.g. `https://acme.auth.faable.link`.
+   - **Identity Provider Entity ID** — your tenant's issuer, e.g. `https://acme.faableauth.com`.
    - **Single sign-on URL** — `https://<your-domain>/saml/sso/<client_id>`.
 
 With a [custom domain](/auth/custom-domain) set as canonical, every URL uses it.

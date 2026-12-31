@@ -20,7 +20,7 @@ By the end of this guide:
 
 ## What you need
 
-- A Faable Auth tenant — `https://your-domain.auth.faable.link`, or your [custom domain](../custom-domain.md). Any plan.
+- A Faable Auth tenant — `https://your-domain.faableauth.com`, or your [custom domain](../custom-domain.md). Any plan.
 - A remote MCP server over Streamable HTTP, reachable at a public HTTPS URL — for example `https://mcp.example.com/mcp`. If it isn't hosted anywhere yet, [Faable Deploy](../../deploy/get-started.md) runs it from a GitHub repository; see [Host it on Faable Deploy](#host-it-on-faable-deploy).
 - A [Management API](../academy/05-server-and-management-api.md) token for your tenant, for step 2. With Client Credentials, the client needs the scopes for it in its [Management API scopes](../oauth-flows/client-credentials.mdx#management-api-scopes).
 
@@ -74,7 +74,7 @@ See [APIs](../apis.md) for every field.
 Claude, Cursor and VS Code don't know your tenant in advance, so they register a client with [Dynamic Client Registration](../clients.md#dynamic-client-registration) (RFC 7591) the first time they connect. It is **off by default**, because an open registration lets anyone create a client. Turn it on for your tenant through the Management API:
 
 ```bash
-curl -X POST "https://your-domain.auth.faable.link/account/$ACCOUNT_ID" \
+curl -X POST "https://your-domain.faableauth.com/account/$ACCOUNT_ID" \
   -H "Authorization: Bearer $MANAGEMENT_TOKEN" \
   -H 'content-type: application/json' \
   -d '{ "dynamic_client_registration_enabled": true }'
@@ -91,7 +91,7 @@ Your discovery document now advertises `registration_endpoint`. What keeps an op
 **Client ID Metadata Documents** are the other way the spec lets a client identify itself, and the one it recommends: the client's `client_id` is an HTTPS URL that serves its name and redirect URIs, so there's no registration call at all. Turn them on alongside registration — clients that support them stop registering, and the rest keep using registration:
 
 ```bash
-curl -X POST "https://your-domain.auth.faable.link/account/$ACCOUNT_ID" \
+curl -X POST "https://your-domain.faableauth.com/account/$ACCOUNT_ID" \
   -H "Authorization: Bearer $MANAGEMENT_TOKEN" \
   -H 'content-type: application/json' \
   -d '{ "client_id_metadata_documents_enabled": true }'
@@ -113,7 +113,7 @@ When a request arrives with no token, or a bad one, answer `401` with a pointer 
 ```ts
 import express from 'express'
 
-const ISSUER = 'https://your-domain.auth.faable.link' // your tenant — NO trailing slash
+const ISSUER = 'https://your-domain.faableauth.com' // your tenant — NO trailing slash
 const RESOURCE = 'https://mcp.example.com/mcp' // the API identifier from step 1
 const METADATA_URL =
   'https://mcp.example.com/.well-known/oauth-protected-resource/mcp'
@@ -188,7 +188,7 @@ The same checks in Python, with [PyJWT](https://pyjwt.readthedocs.io/) in a Star
 import jwt
 from starlette.responses import JSONResponse
 
-ISSUER = "https://your-domain.auth.faable.link"
+ISSUER = "https://your-domain.faableauth.com"
 RESOURCE = "https://mcp.example.com/mcp"
 METADATA_URL = "https://mcp.example.com/.well-known/oauth-protected-resource/mcp"
 jwks = jwt.PyJWKClient(f"{ISSUER}/.well-known/jwks.json")

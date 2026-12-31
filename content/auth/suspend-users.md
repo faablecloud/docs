@@ -35,7 +35,7 @@ await api.updateUser(userId, {
 await api.updateUser(userId, { suspended: false })
 ```
 
-Or over raw HTTP against your tenant (e.g. `https://acme.auth.faable.link`):
+Or over raw HTTP against your tenant (e.g. `https://acme.faableauth.com`):
 
 ```http
 POST /user/user_123

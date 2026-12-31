@@ -16,7 +16,7 @@ Apple departs from plain OAuth 2.0 in a few ways, and Faable handles all of them
 ## Prerequisites
 
 - A paid [Apple Developer Program](https://developer.apple.com/programs/) membership.
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 
@@ -29,7 +29,7 @@ In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/re
 1. **App ID.** Create (or reuse) an App ID and enable the **Sign in with Apple** capability.
 2. **Services ID.** Create a Services ID (e.g. `com.example.web`). Its identifier is the client id. Enable **Sign in with Apple**, click **Configure**, and set:
    - **Primary App ID**: the App ID from step 1.
-   - **Domains and Subdomains**: your Faable Auth domain host (e.g. `acme.auth.faable.link`).
+   - **Domains and Subdomains**: your Faable Auth domain host (e.g. `acme.faableauth.com`).
    - **Return URLs**: `https://{YOUR_DOMAIN}/callback`.
 3. **Key.** Under **Keys**, create a key with **Sign in with Apple** enabled and linked to the primary App ID. Download the `.p8` file (Apple lets you download it only once) and note the **Key ID**.
 4. **Team ID.** It is shown in the top-right corner of the developer portal (10 characters).

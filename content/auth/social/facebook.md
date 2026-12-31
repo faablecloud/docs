@@ -12,7 +12,7 @@ Faable runs the Authorization Code flow against `https://www.facebook.com/v21.0/
 ## Prerequisites
 
 - A [Meta for Developers](https://developers.facebook.com/) account.
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

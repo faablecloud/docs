@@ -83,7 +83,7 @@ Three things in that diagram cause nearly every support ticket, so they get thei
 ## Before you start
 
 - **A Shopify Plus plan.** Connecting your own identity provider is a Plus-only feature. On any other plan the option does not exist in the Shopify admin.
-- **A Faable Auth tenant on HTTPS** — your [custom domain](../custom-domain.md) or the `*.auth.faable.link` one. Decide the hostname now; changing it later means re-doing the Shopify side.
+- **A Faable Auth tenant on HTTPS** — your [custom domain](../custom-domain.md) or the `*.faableauth.com` one. Decide the hostname now; changing it later means re-doing the Shopify side.
 - **At least one connection** your shoppers will use to sign in — see [Connections](../connections.md). Read [Email verification is required](#email-verification-is-required) before choosing.
 
 ### The example used on this page
@@ -174,7 +174,7 @@ If the form asks for endpoints individually instead of reading discovery:
 | Logout        | `https://login.acme.com/logout`                |
 
 > [!IMPORTANT]
-> **Use the exact same hostname everywhere, with no trailing slash.** Faable Auth derives the `iss` claim from the host that served the request. A discovery document fetched from `login.acme.com` advertises `"issuer": "https://login.acme.com"` and every endpoint under it, and the ID tokens carry that same issuer. If Shopify reads discovery from one hostname while shoppers are sent to another (`acme.auth.faable.link` vs `login.acme.com`, `www.`, `http://`), Shopify rejects the ID token because the issuer does not match.
+> **Use the exact same hostname everywhere, with no trailing slash.** Faable Auth derives the `iss` claim from the host that served the request. A discovery document fetched from `login.acme.com` advertises `"issuer": "https://login.acme.com"` and every endpoint under it, and the ID tokens carry that same issuer. If Shopify reads discovery from one hostname while shoppers are sent to another (`acme.faableauth.com` vs `login.acme.com`, `www.`, `http://`), Shopify rejects the ID token because the issuer does not match.
 
 You can check what Shopify will see:
 

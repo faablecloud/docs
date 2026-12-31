@@ -12,7 +12,7 @@ Faable sends users to `https://www.linkedin.com/oauth/v2/authorization`, exchang
 ## Prerequisites
 
 - A LinkedIn account and a LinkedIn **Company Page** (LinkedIn requires one to create an app).
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

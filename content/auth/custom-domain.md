@@ -19,13 +19,15 @@ Faable Auth will generate two DNS records you need to add to your registrar: a *
 
 ## Step 2 — Point your DNS to Faable Auth
 
-In your DNS registrar's control panel, create a `CNAME` record for your subdomain pointing to Faable Auth:
+In your DNS registrar's control panel, create a `CNAME` record for your subdomain pointing to your tenant's own domain. Copy the value from **Settings → Custom Domain**:
 
 ```txt
-auth    IN    CNAME    auth.faable.com.
+auth    IN    CNAME    your-domain.faableauth.com.
 ```
 
-> **Note:** Replace `auth` with the subdomain you chose (e.g. `auth`, `login`, `id`). The trailing dot after `faable.com.` is intentional and may be required by some DNS providers.
+> **Note:** Replace `auth` with the subdomain you chose (e.g. `auth`, `login`, `id`). The trailing dot is intentional and may be required by some DNS providers.
+
+> A tenant created before December 31, 2026 has a domain ending in `.auth.faable.link`. Records that already point there keep working.
 
 DNS changes can take anywhere from a few minutes to 48 hours to propagate worldwide.
 
@@ -36,14 +38,14 @@ To confirm you control the domain, Faable Auth requires a `TXT` record in your D
 Add the record as follows:
 
 ```txt
-_faable-auth-verification.auth    IN    TXT    "<your-verification-token>"
+_faable-challenge.auth    IN    TXT    "faable-verification=<your-verification-token>"
 ```
 
-Replace `<your-verification-token>` with the token shown in your dashboard. The prefix `_faable-auth-verification` must be prepended to the subdomain you are verifying.
+Replace `<your-verification-token>` with the token shown in your dashboard. The prefix `_faable-challenge` must be prepended to the subdomain you are verifying.
 
 Once you have added both records, click **Verify** in the dashboard. Faable Auth will query your DNS and confirm:
 
-- The `CNAME` record points to `auth.faable.com`.
+- The `CNAME` record points to your tenant's domain.
 - The `TXT` record contains the expected verification token.
 
 Verification is usually instant once DNS has propagated. If it fails, double-check the record values and wait a few more minutes before retrying.
@@ -60,9 +62,9 @@ Your users will now see `https://auth.example.com` in their browser during sign-
 
 ## Troubleshooting
 
-| Issue                      | Likely cause                   | Fix                                                             |
-| -------------------------- | ------------------------------ | --------------------------------------------------------------- |
-| Verification keeps failing | DNS not yet propagated         | Wait a few minutes and retry                                    |
-| TXT record not found       | Wrong prefix or missing record | Ensure the record name starts with `_faable-auth-verification.` |
-| CNAME not resolving        | Typo in record value           | Confirm the target is exactly `auth.faable.com.`                |
-| Certificate not issued     | Domain not reachable yet       | Check that the CNAME resolves publicly before verifying         |
+| Issue                      | Likely cause                   | Fix                                                        |
+| -------------------------- | ------------------------------ | ---------------------------------------------------------- |
+| Verification keeps failing | DNS not yet propagated         | Wait a few minutes and retry                               |
+| TXT record not found       | Wrong prefix or missing record | Ensure the record name starts with `_faable-challenge.`    |
+| CNAME not resolving        | Typo in record value           | Confirm the target is exactly the one your dashboard shows |
+| Certificate not issued     | Domain not reachable yet       | Check that the CNAME resolves publicly before verifying    |

@@ -19,9 +19,9 @@ Complete runnable example: [`nextjs`](https://github.com/faablecloud/faableauth-
 
 Before you start, you need to prepare your Faable Auth environment:
 
-1. **Faable Auth Domain.** In the [Faable Dashboard](https://dashboard.faable.com), go to **Auth → (your account) → Settings → Auth Configuration → Domain**. That value (e.g. `your-tenant.auth.faable.link`) is what you'll pass as `domain` below.
+1. **Faable Auth Domain.** In the [Faable Dashboard](https://dashboard.faable.com), go to **Auth → (your account) → Settings → Auth Configuration → Domain**. That value (e.g. `your-tenant.faableauth.com`) is what you'll pass as `domain` below.
 
-   > The **Custom Domains** section on that same Settings page is optional — it lets you serve the hosted login under your own brand (e.g. `auth.yourcompany.com`). You do **not** need to create one to follow this guide; the default `*.auth.faable.link` works out of the box. See [Custom Domain](../custom-domain.md) if you want to set one up later.
+   > The **Custom Domains** section on that same Settings page is optional — it lets you serve the hosted login under your own brand (e.g. `auth.yourcompany.com`). You do **not** need to create one to follow this guide; the default `*.faableauth.com` works out of the box. See [Custom Domain](../custom-domain.md) if you want to set one up later.
 
 2. **Client.** In the dashboard, create a new [Client](../clients.md) for your application and note its **Client ID**. Configure:
    - **Allowed Callback URLs:** your callback (e.g. `http://localhost:3000/callback` for local development).
@@ -45,7 +45,7 @@ Create a shared client instance you can import from anywhere in your app.
 import { createClient } from '@faable/auth-js'
 
 export const faableauth = createClient({
-  domain: 'your-tenant.auth.faable.link', // from Dashboard → Auth → Settings → Domain
+  domain: 'your-tenant.faableauth.com', // from Dashboard → Auth → Settings → Domain
   clientId: '<your_client_id>'
 })
 ```

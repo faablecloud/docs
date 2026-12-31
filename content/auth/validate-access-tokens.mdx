@@ -45,7 +45,7 @@ Access tokens are RS256-signed JWTs. Decoded, they look like this:
   "jti": "3f6c2a9e-7b1d-4c58-9e0a-2d4f8b6a1c37",
   "account": "acc_6612ab34cd56ef7890ab12cd",
   "aud": "https://api.myapp.com",
-  "iss": "https://your-domain.auth.faable.link",
+  "iss": "https://your-domain.faableauth.com",
   "iat": 1751641200,
   "exp": 1751727600
 }
@@ -80,7 +80,7 @@ import express, {
 } from 'express'
 import { type JWTPayload, createRemoteJWKSet, jwtVerify } from 'jose'
 
-const ISSUER = 'https://your-domain.auth.faable.link' // your tenant — NO trailing slash
+const ISSUER = 'https://your-domain.faableauth.com' // your tenant — NO trailing slash
 const AUDIENCE = 'https://api.myapp.com' // your API's identifier in the dashboard
 
 type AccessToken = JWTPayload & {
@@ -165,7 +165,7 @@ Two status codes, on purpose: **`401`** means "I can't trust who you are" (missi
 ```python
 import jwt  # PyJWT
 
-ISSUER = "https://your-domain.auth.faable.link"
+ISSUER = "https://your-domain.faableauth.com"
 AUDIENCE = "https://api.myapp.com"
 jwks = jwt.PyJWKClient(f"{ISSUER}/.well-known/jwks.json")  # caches keys, handles rotation
 
@@ -201,9 +201,9 @@ Each of these runnable examples applies the same four checks and the same scope 
 
 These are the mistakes we see most often, especially when porting middleware from other providers:
 
-- **Trailing slash on the issuer.** Faable's `iss` is `https://your-domain.auth.faable.link` — no trailing slash. Auth0-style configs with a trailing `/` reject every token.
+- **Trailing slash on the issuer.** Faable's `iss` is `https://your-domain.faableauth.com` — no trailing slash. Auth0-style configs with a trailing `/` reject every token.
 - **Treating `permissions` as an array.** Faable emits it as a **space-separated string**; Auth0 emits an array. `payload.permissions.includes("read:orders")` on a string does a substring match — `read:orders` would "match" `read:orders_archive`. Split on whitespace first (as `requireScope` above does).
-- **Skipping the `audience` check.** A token requested without an `audience` is still valid OIDC-wise, but its `aud` is `https://your-domain.auth.faable.link/userinfo` — it was only ever meant for the [UserInfo endpoint](oidc/userinfo.md), not your API. Always validate `aud` against your API identifier; that single check rejects these. If you see this `aud` in your logs, the client forgot to send `audience` on `/authorize` or `/oauth/token`.
+- **Skipping the `audience` check.** A token requested without an `audience` is still valid OIDC-wise, but its `aud` is `https://your-domain.faableauth.com/userinfo` — it was only ever meant for the [UserInfo endpoint](oidc/userinfo.md), not your API. Always validate `aud` against your API identifier; that single check rejects these. If you see this `aud` in your logs, the client forgot to send `audience` on `/authorize` or `/oauth/token`.
 - **Validating access tokens against the `client_id`.** The **ID token's** `aud` is the client id; the **access token's** `aud` is the API identifier. Your backend validates access tokens — use the API identifier.
 - **Verifying the ID token instead of the access token.** The ID token proves _who logged in_ to the app that requested it; it is not meant for your API and its audience won't match. Clients should send the access token.
 - **Pinning a single public key.** Tenant signing keys rotate. Resolve keys via JWKS using the token header's `kid` (remote JWKS helpers handle caching and rotation).
@@ -216,7 +216,7 @@ These are the mistakes we see most often, especially when porting middleware fro
 Get a real token for your API with the [Client Credentials flow](oauth-flows/client-credentials.md) and call your endpoint:
 
 ```bash
-TOKEN=$(curl -s -X POST 'https://your-domain.auth.faable.link/oauth/token' \
+TOKEN=$(curl -s -X POST 'https://your-domain.faableauth.com/oauth/token' \
   -H 'content-type: application/json' \
   -d '{"grant_type":"client_credentials","client_id":"...","client_secret":"...","audience":"https://api.myapp.com"}' \
   | jq -r .access_token)

@@ -58,7 +58,7 @@ try {
 
 ## The OpenAPI document
 
-Every operation in [`/docs/json`](https://faable.auth.faable.link/docs/json) documents its error responses: one entry per status, with `error_code` restricted to the codes that operation can emit. Code generators pick them up from there.
+Every operation in [`/docs/json`](https://auth.faable.com/docs/json) documents its error responses: one entry per status, with `error_code` restricted to the codes that operation can emit. Code generators pick them up from there.
 
 ## Generic codes
 

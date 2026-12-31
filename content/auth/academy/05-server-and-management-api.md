@@ -37,7 +37,7 @@ const api = FaableAuthApi.create({
     client_id: process.env.FAABLEAUTH_CLIENT_ID!,
     client_secret: process.env.FAABLEAUTH_CLIENT_SECRET!
   },
-  domain: process.env.FAABLEAUTH_DOMAIN! // your tenant, e.g. acme.auth.faable.link
+  domain: process.env.FAABLEAUTH_DOMAIN! // your tenant, e.g. acme.faableauth.com
 })
 
 const { results } = await api.listUsers().first()

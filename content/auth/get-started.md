@@ -14,10 +14,12 @@ Faable Auth is a multi-tenant identity platform built around the OAuth 2.0 and O
 
 Four concepts are enough to model the whole product:
 
-- **Account** — your auth tenant. Hosted at `https://<account>.auth.faable.link` or under your [custom domain](custom-domain.md).
+- **Account** — your auth tenant. Hosted at `https://<account>.faableauth.com` or under your [custom domain](custom-domain.md).
 - **Connections** — sources of users: database (email + password), social (Google, GitHub, Microsoft, or any OAuth 2.0 provider), passwordless.
 - **Clients** — the applications that drive an OAuth flow against your account.
 - **Users & Teams** — identities created via your connections, grouped into teams with RBAC.
+
+> **Where is my tenant?** New tenants are hosted on `faableauth.com`. A tenant created before December 31, 2026 has an address ending in `.auth.faable.link`: it keeps working, with nothing to change. Always use the domain your dashboard shows, in **Auth → Settings**.
 
 ## Prerequisites
 
@@ -46,7 +48,7 @@ Build directly on `@faable/auth-js` for a custom integration:
 import { createClient } from '@faable/auth-js'
 
 const auth = createClient({
-  domain: 'your-tenant.auth.faable.link',
+  domain: 'your-tenant.faableauth.com',
   clientId: '<your_client_id>'
 })
 

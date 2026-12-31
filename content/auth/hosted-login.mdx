@@ -25,7 +25,7 @@ This is not about saving you an afternoon of HTML. Four things only work from th
 
 ## The screens
 
-All of them live under `/flow` on your auth domain (`https://<your-account>.auth.faable.link`, or your [custom domain](custom-domain.md)). A user reaching one of these without a session is sent through the login and brought back where they were.
+All of them live under `/flow` on your auth domain (`https://<your-account>.faableauth.com`, or your [custom domain](custom-domain.md)). A user reaching one of these without a session is sent through the login and brought back where they were.
 
 Every screen adapts to the device: a card on a desktop browser, full width on a phone. The captures below come from Faable's own tenant, so they carry our logo; yours carry the logo you set in **Branding**.
 
@@ -109,7 +109,7 @@ Nothing but the redirect. With [`@faable/auth-js`](quickstart):
 import { createClient } from '@faable/auth-js'
 
 const auth = createClient({
-  domain: 'https://<your-account>.auth.faable.link',
+  domain: 'https://<your-account>.faableauth.com',
   clientId: '<your-client-id>'
 })
 

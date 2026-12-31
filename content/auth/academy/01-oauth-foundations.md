@@ -31,7 +31,7 @@ Faable Auth **is** that authorization server, for your tenant.
 | ------------------------ | --------------------------------------------------------------------------- |
 | **Resource Owner**       | The end user signing in.                                                    |
 | **Client**               | Your application (a [Client](../clients.md) you register in the dashboard). |
-| **Authorization Server** | Faable Auth — at `https://<tenant>.auth.faable.link`.                       |
+| **Authorization Server** | Faable Auth — at `https://<tenant>.faableauth.com`.                         |
 | **Resource Server**      | A backend API that accepts access tokens (an [API](../apis.md) / audience). |
 
 ## The two tokens (do not confuse them)

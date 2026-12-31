@@ -12,7 +12,7 @@ Faable sends users to `https://discord.com/oauth2/authorize`, exchanges the code
 ## Prerequisites
 
 - A Discord account.
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

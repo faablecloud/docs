@@ -50,7 +50,7 @@ The first model is the common one: a single identity boundary for the product, w
 
 [Faable Auth](get-started.md) is multi-tenant by design. Four concepts model the whole product:
 
-- **Account** — your tenant, hosted at `https://<account>.auth.faable.link` or your own [custom domain](custom-domain.md). Each account has its own signing keys, published at `/.well-known/jwks.json`, and its own OpenID discovery document.
+- **Account** — your tenant, hosted at `https://<account>.faableauth.com` or your own [custom domain](custom-domain.md). Each account has its own signing keys, published at `/.well-known/jwks.json`, and its own OpenID discovery document.
 - **Connections** — the sources of users for that tenant: database (email + password), social, passwordless, or generic OIDC.
 - **Clients** — the applications that run OAuth flows against the tenant, each with its own callback URLs and enabled connections.
 - **Users & Teams** — identities grouped into teams with role-based access control (RBAC). Teams are how you model your customers' organizations inside one tenant; [invitations](team-invitations.md) add members by email.
@@ -69,7 +69,7 @@ Usually not. Most SaaS products run as **one tenant** and model customer organiz
 
 ### Can each tenant have its own domain and branding?
 
-Yes. A tenant lives at `<account>.auth.faable.link` by default and can use a [custom domain](custom-domain.md) such as `login.yourapp.com`; the [login experience](login-experience.md) — logo, colours, wording — is configured per tenant.
+Yes. A tenant lives at `<account>.faableauth.com` by default and can use a [custom domain](custom-domain.md) such as `login.yourapp.com`; the [login experience](login-experience.md) — logo, colours, wording — is configured per tenant.
 
 ### Can the same person exist in two tenants?
 

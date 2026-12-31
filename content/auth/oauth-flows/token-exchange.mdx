@@ -90,7 +90,7 @@ Exchanged tokens are deliberately short-lived — **30 minutes** — and the flo
   "repository": "acme/webapp",
   "actor": "boyander",
   "client_id": "YOUR_CLIENT_ID",
-  "iss": "https://your-domain.auth.faable.link",
+  "iss": "https://your-domain.faableauth.com",
   "exp": 1751643000
 }
 ```
@@ -146,7 +146,7 @@ jobs:
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=YOUR_CLIENT_ID" | jq -r .value)
 
           # 2. Exchange it at your Faable tenant
-          FAABLE_TOKEN=$(curl -s -X POST 'https://your-domain.auth.faable.link/oauth/token' \
+          FAABLE_TOKEN=$(curl -s -X POST 'https://your-domain.faableauth.com/oauth/token' \
             -H 'content-type: application/x-www-form-urlencoded' \
             --data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:token-exchange' \
             --data-urlencode 'subject_token_type=urn:ietf:params:oauth:token-type:jwt' \

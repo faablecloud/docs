@@ -12,7 +12,7 @@ Faable sends users to `https://bitbucket.org/site/oauth2/authorize`, exchanges t
 ## Prerequisites
 
 - A Bitbucket Cloud workspace where you are an admin.
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

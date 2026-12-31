@@ -211,7 +211,7 @@ Without auth-js the protocol is three steps. Send `"challenge_support": "pow"` i
 **1. The server asks for a challenge.** The request comes back as `428 challenge_required`, with the challenge in `details`:
 
 ```bash
-curl -i https://your-tenant.auth.faable.link/passwordless/start \
+curl -i https://your-tenant.faableauth.com/passwordless/start \
   -H 'Content-Type: application/json' \
   -H 'Origin: https://app.example.com' \
   -d '{"client_id":"<your_client_id>","email":"user@example.com","send":"code","challenge_support":"pow"}'
@@ -259,7 +259,7 @@ In JavaScript, `solveChallenge` from auth-js does step 2:
 ```ts
 import { solveChallenge } from '@faable/auth-js'
 
-const AUTH = 'https://your-tenant.auth.faable.link'
+const AUTH = 'https://your-tenant.faableauth.com'
 const headers = { 'Content-Type': 'application/json' }
 
 async function post(path: string, fields: Record<string, unknown>) {
@@ -287,7 +287,7 @@ Elsewhere it is a few lines. In Python:
 ```python
 import hashlib, itertools, requests
 
-AUTH = "https://your-tenant.auth.faable.link"
+AUTH = "https://your-tenant.faableauth.com"
 
 def solve(c):
     prefix = f"{c['seed']}:{c['email_hash']}:"
