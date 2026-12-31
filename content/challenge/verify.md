@@ -1,6 +1,6 @@
 ---
 title: Verify API
-description: Reference for POST https://challenge.faable.com/v1/verify — parameters, JSON or form-encoded bodies, every response field, the error codes, token rules (5 minutes, single use, your domains) and the signed ES256 receipt you can check against the JWKS.
+description: Reference for POST https://challenge.faable.com/v1/verify — parameters, JSON or form-encoded bodies, every response field, the bot score from 0 to 100, the error codes, token rules (5 minutes, single use, your domains) and the signed ES256 receipt you can check against the JWKS.
 rank: normal
 ---
 
@@ -66,6 +66,13 @@ A known secret always gets `200`, whether the token passes or not. Read `success
   "challenge_ts": "2026-11-18T08:24:16.049Z",
   "difficulty": 19,
   "signals": ["datacenter"],
+  "bot_score": {
+    "status": "scored",
+    "score": 35,
+    "band": "medium",
+    "parts": [{ "signal": "datacenter", "points": 35 }],
+    "bands": { "medium": 30, "high": 60, "very_high": 85 }
+  },
   "remoteip_match": true,
   "error-codes": [],
   "receipt": "eyJhbGciOiJFUzI1NiIs…"
@@ -81,12 +88,58 @@ A known secret always gets `200`, whether the token passes or not. Read `success
 | `action`         | The action the widget declared, or `null`.                                                                                                                |
 | `challenge_ts`   | When the challenge was solved (ISO 8601).                                                                                                                 |
 | `difficulty`     | The difficulty it was solved at, in bits (18 to 21).                                                                                                      |
-| `signals`        | The risk signals that raised the difficulty: `tor-exit`, `datacenter`, `malformed-user-agent`. Empty for an ordinary request.                             |
+| `signals`        | What looked like a bot in the request, by name. Empty for an ordinary one. [The list](#signals-and-their-default-weight).                                 |
+| `bot_score`      | How much the request looks like a bot, from 0 to 100. See [Bot score](#bot-score).                                                                        |
 | `remoteip_match` | `true` or `false` when you sent `remoteip`: whether it is the IP that solved the challenge. `null` when you did not send it.                              |
 | `error-codes`    | Why it failed. Empty on success.                                                                                                                          |
 | `receipt`        | On success only: a [signed receipt](#receipts) that the check passed, to hand on to [Faable Auth](/challenge/faable-auth) or to another service of yours. |
 
 On a failure, `site_id` and the other details come back when the token was found (an `action-mismatch`), and only `success` and `error-codes` otherwise.
+
+### Bot score
+
+`bot_score` adds up what each signal weighs, so you do not have to weigh them yourself.
+
+| Field    | Description                                                                |
+| -------- | -------------------------------------------------------------------------- |
+| `status` | `scored`.                                                                  |
+| `score`  | From 0 (nothing odd) to 100.                                               |
+| `band`   | `low`, `medium`, `high` or `very_high`: where the score falls.             |
+| `parts`  | The signals that count and the points each one adds, the heaviest first.   |
+| `bands`  | The score each band starts at in your project. Below `medium` it is `low`. |
+
+**It never changes `success`.** A check can pass with a high score: the token is valid, and the score tells you to look twice. Use it for what `success` cannot decide, such as holding a message for review:
+
+```js
+const check = await res.json() // the answer of /v1/verify
+
+if (!check.success) return reject()
+if (['high', 'very_high'].includes(check.bot_score?.band)) {
+  return holdForReview()
+}
+return accept()
+```
+
+`bot_score` is missing when no valid token was found, because nothing is known about who sent the form. Read it as optional, as the example does.
+
+#### Signals and their default weight
+
+| Signal                 | Points | What it means                                                                            |
+| ---------------------- | ------ | ---------------------------------------------------------------------------------------- |
+| `honeypot`             | 90     | A hidden field that people cannot see came back filled in.                               |
+| `tor-exit`             | 50     | The request came out of the Tor network.                                                 |
+| `malformed-user-agent` | 40     | The User-Agent came wrapped in quotes, which no browser does.                            |
+| `headless-ua`          | 40     | The browser says it is headless.                                                         |
+| `headless-env`         | 40     | It claims to be a desktop Chrome, but lacks what every desktop Chrome has.               |
+| `ua-mismatch`          | 40     | The page and the request name different browsers.                                        |
+| `datacenter`           | 35     | The IP belongs to a hosting company. Company VPNs do too, so on its own it is not proof. |
+| `webdriver`            | 20     | A program drives the browser. It can be your own automated tests.                        |
+
+`headless-ua`, `headless-env`, `ua-mismatch` and `webdriver` are one fact seen in different ways: only the heaviest one counts. The score stops at 100.
+
+#### Changing the weights
+
+Open **Challenge → Bot score** in the dashboard to change the points of each signal and where each band starts. The change applies to your whole project, from the next verify, and to the verifications already in the log. A signal at 0 points stays in `signals` and stops counting.
 
 ### Why `remoteip` does not decide
 

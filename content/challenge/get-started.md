@@ -78,6 +78,13 @@ curl -X POST https://challenge.faable.com/v1/verify \
   "challenge_ts": "2026-11-18T08:24:16.049Z",
   "difficulty": 18,
   "signals": [],
+  "bot_score": {
+    "status": "scored",
+    "score": 0,
+    "band": "low",
+    "parts": [],
+    "bands": { "medium": 30, "high": 60, "very_high": 85 }
+  },
   "remoteip_match": true,
   "error-codes": [],
   "receipt": "eyJhbGciOiJFUzI1NiIs…"
