@@ -22,12 +22,12 @@ Content-Type: application/json
 }
 ```
 
-| Parameter  | Required | Description                                                                                                             |
-| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `secret`   | yes      | The site's secret key, `fcs_sk_…`. It can go in the header `Authorization: Bearer fcs_sk_…` instead of the body.        |
-| `response` | yes      | The token, as the form sent it in `faable-challenge-response`. Tokens start with `fct_`.                                |
-| `remoteip` | no       | The IP address of the person who sent the form. It never fails the check; `remoteip_match` reports the comparison.      |
-| `action`   | no       | The action you expect. When present and different from the one the widget used, the check fails with `action-mismatch`. |
+| Parameter  | Required | Description                                                                                                                   |
+| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `secret`   | yes      | The site's secret key, `fcs_sk_…`. It can go in the header `Authorization: Bearer fcs_sk_…` instead of the body.              |
+| `response` | yes      | The token, as the form sent it in `faable-challenge-response`. Tokens start with `fct_`; send it whole, up to 100 characters. |
+| `remoteip` | no       | The IP address of the person who sent the form. It never fails the check; `remoteip_match` reports the comparison.            |
+| `action`   | no       | The action you expect. When present and different from the one the widget used, the check fails with `action-mismatch`.       |
 
 The body can be **JSON** or **form-encoded** (`application/x-www-form-urlencoded`), so a backend that already posts to a `siteverify` endpoint can send the same fields:
 
@@ -94,7 +94,7 @@ A known secret always gets `200`, whether the token passes or not. Read `success
 | `error-codes`    | Why it failed. Empty on success.                                                                                                                          |
 | `receipt`        | On success only: a [signed receipt](#receipts) that the check passed, to hand on to [Faable Auth](/challenge/faable-auth) or to another service of yours. |
 
-On a failure, `site_id` and the other details come back when the token was found (an `action-mismatch`), and only `success` and `error-codes` otherwise.
+On a failure, `site_id` and the other details come back when the token was found (an `action-mismatch` or `automation-detected`), and only `success` and `error-codes` otherwise.
 
 ### Bot score
 
@@ -124,22 +124,25 @@ return accept()
 
 #### Signals and their default weight
 
-| Signal                 | Points | What it means                                                                            |
-| ---------------------- | ------ | ---------------------------------------------------------------------------------------- |
-| `honeypot`             | 90     | A hidden field that people cannot see came back filled in.                               |
-| `tor-exit`             | 50     | The request came out of the Tor network.                                                 |
-| `malformed-user-agent` | 40     | The User-Agent came wrapped in quotes, which no browser does.                            |
-| `headless-ua`          | 40     | The browser says it is headless.                                                         |
-| `headless-env`         | 40     | It claims to be a desktop Chrome, but lacks what every desktop Chrome has.               |
-| `ua-mismatch`          | 40     | The page and the request name different browsers.                                        |
-| `datacenter`           | 35     | The IP belongs to a hosting company. Company VPNs do too, so on its own it is not proof. |
-| `webdriver`            | 20     | A program drives the browser. It can be your own automated tests.                        |
+| Signal                 | Points | What it means                                                                                                                      |
+| ---------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `honeypot`             | 90     | A hidden field that people cannot see came back filled in.                                                                         |
+| `tor-exit`             | 50     | The request came out of the Tor network.                                                                                           |
+| `malformed-user-agent` | 40     | The User-Agent came wrapped in quotes, which no browser does.                                                                      |
+| `headless-ua`          | 40     | The browser says it is headless.                                                                                                   |
+| `headless-env`         | 40     | It claims to be a desktop Chrome, but lacks what every desktop Chrome has.                                                         |
+| `ua-mismatch`          | 40     | The page and the request name different browsers.                                                                                  |
+| `datacenter`           | 35     | The IP belongs to a hosting company. Company VPNs do too, so on its own it is not proof.                                           |
+| `no-interaction`       | 25     | The form was sent with no key, paste or tap, and almost no pointer movement. Dictation and some assistive tools can look the same. |
+| `webdriver`            | 20     | A program drives the browser. It can be your own automated tests.                                                                  |
 
 `headless-ua`, `headless-env`, `ua-mismatch` and `webdriver` are one fact seen in different ways: only the heaviest one counts. The score stops at 100.
 
 #### Changing the weights
 
 Open **Challenge → Bot score** in the dashboard to change the points of each signal and where each band starts. The change applies to your whole project, from the next verify, and to the verifications already in the log. A signal at 0 points stays in `signals` and stops counting.
+
+Faable Auth reads the same score. In an application with **Hold to continue** turned on, a signup in the `high` or `very_high` band has to hold a button to go on, so your weights and bands decide who is asked.
 
 ### Why `remoteip` does not decide
 
@@ -154,6 +157,7 @@ A browser on a dual-stack network can reach `challenge.faable.com` over IPv4 and
 | `invalid-input-response` | 200  | The value is not a Faable Challenge token.                                                                                         |
 | `timeout-or-duplicate`   | 200  | The token is expired (older than 5 minutes), was already verified, or belongs to another site. The three look the same on purpose. |
 | `action-mismatch`        | 200  | You sent an `action` and the widget used a different one. The token is spent anyway.                                               |
+| `automation-detected`    | 200  | The site is set to refuse automated browsers, and this one was headless or filled in the hidden field. The token is spent.         |
 
 ## Token rules
 
