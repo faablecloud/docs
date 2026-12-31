@@ -50,7 +50,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from typing import Annotated
 
-ISSUER = "https://your-domain.auth.faable.link"  # NO trailing slash
+ISSUER = "https://your-domain.faableauth.com"  # NO trailing slash
 AUDIENCE = "https://api.myapp.com"               # your API identifier
 
 # Caches the JWKS and re-fetches when an unknown `kid` shows up.
@@ -172,7 +172,7 @@ admin = APIRouter(
 Mint a real token with the [Client Credentials flow](../oauth-flows/client-credentials.md) — create a **Machine to Machine** [client](../clients.md) in the dashboard first:
 
 ```bash
-TOKEN=$(curl -s -X POST 'https://your-domain.auth.faable.link/oauth/token' \
+TOKEN=$(curl -s -X POST 'https://your-domain.faableauth.com/oauth/token' \
   -H 'content-type: application/json' \
   -d '{
     "grant_type": "client_credentials",
@@ -256,7 +256,7 @@ Faable enforces **PKCE with S256** and advertises no other `code_challenge_metho
 
 ## ⚠️ Pitfalls
 
-- **Trailing slash on the issuer.** Faable's `iss` is `https://your-domain.auth.faable.link` with **no** trailing slash. Auth0-style config ported over with a trailing `/` rejects every token.
+- **Trailing slash on the issuer.** Faable's `iss` is `https://your-domain.faableauth.com` with **no** trailing slash. Auth0-style config ported over with a trailing `/` rejects every token.
 - **Skipping `audience=`.** `jwt.decode` only validates `aud` when you pass `audience`. Without it, a token minted for a different API — or an OIDC-only token whose `aud` fell back to `<issuer>/userinfo` — sails through.
 - **Treating `permissions` as a list.** It's a string. `"read:orders" in claims["permissions"]` is a substring match: it would accept `read:orders_archive`. Always `.split()` first.
 - **Validating against the `client_id`.** The **ID token's** `aud` is the client id; the **access token's** `aud` is the API identifier. Your API validates access tokens.

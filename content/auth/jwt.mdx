@@ -71,7 +71,7 @@ The payload:
 
 ```json
 {
-  "iss": "https://your-domain.auth.faable.link",
+  "iss": "https://your-domain.faableauth.com",
   "sub": "user_66f1a2b3c4d5e6f7a8b9c0d1",
   "aud": "https://api.myapp.com",
   "scope": "openid profile email read:orders",
@@ -92,7 +92,7 @@ The payload:
 Get one yourself with a machine-to-machine token from the [client credentials](oauth-flows/client-credentials.mdx) flow:
 
 ```bash
-curl -s -X POST https://your-domain.auth.faable.link/oauth/token \
+curl -s -X POST https://your-domain.faableauth.com/oauth/token \
   -d grant_type=client_credentials \
   -d client_id=$CLIENT_ID -d client_secret=$CLIENT_SECRET \
   -d audience=https://api.myapp.com | jq -r .access_token
@@ -105,7 +105,7 @@ Four checks, all local: the **signature** against your tenant's JWKS, the **issu
 ```ts
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
-const ISSUER = 'https://your-domain.auth.faable.link'
+const ISSUER = 'https://your-domain.faableauth.com'
 const JWKS = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks.json`))
 
 export async function verify(token: string) {

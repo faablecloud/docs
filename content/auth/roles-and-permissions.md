@@ -105,7 +105,7 @@ Content-Type: application/json
 import { createClient } from '@faable/auth-js'
 
 const auth = createClient({
-  domain: 'https://my-tenant.auth.faable.link',
+  domain: 'https://my-tenant.faableauth.com',
   clientId: 'client_xxx',
   audience: 'https://api.example.com',
   scope: 'openid profile email invites:read invites:write'
@@ -130,7 +130,7 @@ try {
   const claims = await verifyAccessToken(
     bearerToken(req.headers.authorization),
     {
-      domain: 'https://my-tenant.auth.faable.link',
+      domain: 'https://my-tenant.faableauth.com',
       audience: 'https://api.example.com'
     }
   )

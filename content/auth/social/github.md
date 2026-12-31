@@ -23,7 +23,7 @@ Before you begin:
 You will need your Faable Auth domain to register the redirect URI on GitHub.
 
 1. In the Faable Auth Dashboard, navigate to **Auth → Settings → Custom Domains**.
-2. If you haven't configured a custom domain, your Faable Auth domain is `{YOUR_FAABLEAUTH_NAME}.auth.faable.link`.
+2. If you haven't configured a custom domain, your Faable Auth domain is `{YOUR_FAABLEAUTH_NAME}.faableauth.com`.
 3. Your redirect URI is:
 
    ```

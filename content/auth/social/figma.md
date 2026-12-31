@@ -12,7 +12,7 @@ Faable sends users to `https://www.figma.com/oauth`, exchanges the code at `http
 ## Prerequisites
 
 - A Figma account.
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

@@ -92,7 +92,7 @@ In every case Steps 2 to 5 are the same: the gateway holds the key, gets the tok
 
 ### What the firewall and the proxy need
 
-- **Outbound only, port 443, to two hostnames:** your tenant's domain (`your-domain.auth.faable.link`, or your custom domain) for the token, and your API's host for the readings. Nothing inbound to the gateway, and no VPN. The gateway never fetches the public keys (JWKS) — your API does.
+- **Outbound only, port 443, to two hostnames:** your tenant's domain (`your-domain.faableauth.com`, or your custom domain) for the token, and your API's host for the readings. Nothing inbound to the gateway, and no VPN. The gateway never fetches the public keys (JWKS) — your API does.
 - **Allow by hostname, not by IP.** Faable Auth's addresses aren't guaranteed to stay fixed; FQDN rules on the proxy or firewall are what to use.
 - **Through the DMZ proxy:** Node-RED's **http request** node uses the proxy in the `HTTPS_PROXY` environment variable (and skips the hosts in `NO_PROXY`). Set them next to the other variables in [Step 2](#step-2), or pick a proxy config — with credentials, if the proxy asks for them — under **Use proxy** in both http request nodes:
 
@@ -215,7 +215,7 @@ Then, on the same dashboard screen, paste the public key that last command print
 Give Node-RED the rest of the settings as **process environment variables** (in its systemd unit, or the container's env file):
 
 ```bash
-FAABLE_AUTH_DOMAIN=https://your-domain.auth.faable.link
+FAABLE_AUTH_DOMAIN=https://your-domain.faableauth.com
 FAABLE_CLIENT_ID=your-client-id
 FAABLE_KEY_ID=the-kid-from-the-dashboard
 FAABLE_KEY_FILE=/home/pi/.node-red/faable/client-key.pem
@@ -322,7 +322,7 @@ The API is where the security layer pays off. Validate the token **locally** aga
 import express from 'express'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 
-const ISSUER = 'https://your-domain.auth.faable.link' // no trailing slash
+const ISSUER = 'https://your-domain.faableauth.com' // no trailing slash
 const AUDIENCE = 'https://telemetry.example.com' // the telemetry API's identifier
 const JWKS = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks.json`))
 

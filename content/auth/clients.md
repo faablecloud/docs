@@ -96,7 +96,7 @@ Clients can be created over HTTP instead of through the dashboard, per [OIDC Dyn
 **It is off by default** — an open registration lets anyone create a client with their own `redirect_uri`. Turn it on per tenant with the [Management API](academy/05-server-and-management-api.md):
 
 ```bash
-curl -X POST 'https://your-domain.auth.faable.link/account/<account_id>' \
+curl -X POST 'https://your-domain.faableauth.com/account/<account_id>' \
   -H 'Authorization: Bearer <management token>' \
   -H 'content-type: application/json' \
   -d '{ "dynamic_client_registration_enabled": true }'
@@ -105,7 +105,7 @@ curl -X POST 'https://your-domain.auth.faable.link/account/<account_id>' \
 While it's off, `POST /oidc/register` answers `403` and the discovery document doesn't list it. Once on, the endpoint is published in your discovery document as `registration_endpoint`:
 
 ```bash
-curl -X POST 'https://your-domain.auth.faable.link/oidc/register' \
+curl -X POST 'https://your-domain.faableauth.com/oidc/register' \
   -H 'content-type: application/json' \
   -d '{
     "client_name": "My Tool",

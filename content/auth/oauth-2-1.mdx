@@ -56,7 +56,7 @@ The other grants are unchanged: [client credentials](oauth-flows/client-credenti
 Set it on your tenant through the Management API:
 
 ```bash
-curl -X POST "https://your-domain.auth.faable.link/account/$ACCOUNT_ID" \
+curl -X POST "https://your-domain.faableauth.com/account/$ACCOUNT_ID" \
   -H "Authorization: Bearer $MANAGEMENT_TOKEN" \
   -H 'content-type: application/json' \
   -d '{ "oauth21_enabled": true }'

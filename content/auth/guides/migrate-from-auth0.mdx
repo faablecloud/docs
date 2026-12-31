@@ -10,20 +10,20 @@ rank: high
 
 ## Concept mapping
 
-| Auth0                             | Faable Auth                                                                       | Notes                                                                    |
-| --------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Tenant                            | [Account](../what-is-a-multi-tenant-identity-server.mdx)                          | Your isolated identity boundary, at `https://<account>.auth.faable.link` |
-| Application                       | [Client](../clients.md)                                                           | SPA, native, regular web, or M2M                                         |
-| Connection (social/DB/enterprise) | [Connection](../connections.md)                                                   | `database`, `social`, `passwordless`, `oidc` categories                  |
-| Organizations                     | Teams within an account                                                           | Multi-tenant by design                                                   |
-| Actions / Rules / Hooks           | [Actions](../extensibility/actions.md) + [Webhooks](../extensibility/webhooks.md) | Custom code in the login flow and async events                           |
-| Management API                    | [Management API](../apis.md)                                                      | Called from your backend with client credentials                         |
-| Universal Login                   | Universal Login                                                                   | [Hosted login screen](../hosted-login.mdx), same concept                 |
-| M2M Application                   | M2M Client (Client Credentials)                                                   | Service-to-service tokens                                                |
+| Auth0                             | Faable Auth                                                                       | Notes                                                                  |
+| --------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Tenant                            | [Account](../what-is-a-multi-tenant-identity-server.mdx)                          | Your isolated identity boundary, at `https://<account>.faableauth.com` |
+| Application                       | [Client](../clients.md)                                                           | SPA, native, regular web, or M2M                                       |
+| Connection (social/DB/enterprise) | [Connection](../connections.md)                                                   | `database`, `social`, `passwordless`, `oidc` categories                |
+| Organizations                     | Teams within an account                                                           | Multi-tenant by design                                                 |
+| Actions / Rules / Hooks           | [Actions](../extensibility/actions.md) + [Webhooks](../extensibility/webhooks.md) | Custom code in the login flow and async events                         |
+| Management API                    | [Management API](../apis.md)                                                      | Called from your backend with client credentials                       |
+| Universal Login                   | Universal Login                                                                   | [Hosted login screen](../hosted-login.mdx), same concept               |
+| M2M Application                   | M2M Client (Client Credentials)                                                   | Service-to-service tokens                                              |
 
 ## Migration steps
 
-1. **Create your Account.** Sign up in the [Faable Dashboard](https://dashboard.faable.com/account/register) and note your issuer URL (`https://<account>.auth.faable.link`, or a [custom domain](../custom-domain.md)).
+1. **Create your Account.** Sign up in the [Faable Dashboard](https://dashboard.faable.com/account/register) and note your issuer URL (`https://<account>.faableauth.com`, or a [custom domain](../custom-domain.md)).
 2. **Recreate Connections.** For each Auth0 connection, create the equivalent Faable [Connection](../connections.md) — reuse the same upstream OAuth client IDs/secrets for [social providers](../social/google.md) so users keep the same accounts.
 3. **Recreate Clients.** For each Auth0 Application, create a [Client](../clients.md) of the matching type and copy over your **Allowed Callback URLs**, **Logout URLs**, and **Web Origins**.
 4. **Port your custom logic.** Translate Auth0 Actions/Rules into Faable [Actions](../extensibility/actions.md) (in-flow) and [Webhooks](../extensibility/webhooks.md) (async, e.g. sync to your CRM).

@@ -883,7 +883,7 @@ Some patterns cannot be ruled on, and the CLI tells you why instead of accepting
 
 ## Faable Auth
 
-Manage a Faable Auth tenant from the terminal: `faable auth <users|roles|apis|sessions|connections|actions|clients|logs>`. Commands reuse your `faable login` session and act on the tenant of the [active project](#projects); with several, `faable auth accounts list` shows them and `faable auth use <account>` picks one. To target a tenant directly, pass `--account <id>` or `--auth-url https://<account>.auth.faable.link` (env `FAABLE_AUTH_ACCOUNT` / `FAABLE_AUTH_URL`). Every command accepts `--json`.
+Manage a Faable Auth tenant from the terminal: `faable auth <users|roles|apis|sessions|connections|actions|clients|logs>`. Commands reuse your `faable login` session and act on the tenant of the [active project](#projects); with several, `faable auth accounts list` shows them and `faable auth use <account>` picks one. To target a tenant directly, pass `--account <id>` or `--auth-url https://<account>.faableauth.com` (env `FAABLE_AUTH_ACCOUNT` / `FAABLE_AUTH_URL`). Every command accepts `--json`.
 
 ### Users
 
@@ -1106,7 +1106,7 @@ claude mcp add --transport http faable https://mcp.faable.com/mcp
 
 The consent screen shows which app is asking and where it will send you back, and lets you choose **one project** the connection acts on. A new connection may read and deploy (`deploy:read`, `deploy:deploy`); the first time the agent calls a tool that changes something else — secrets, domains, a new app — your client asks you to allow that too (`deploy:write`). Nothing is ever deleted from the hosted server.
 
-- **Disconnect** an app from your [account page](https://faable.auth.faable.link/flow/account/security) (**Connected apps**): it loses access within a minute.
+- **Disconnect** an app from your [account page](https://auth.faable.com/flow/account/security) (**Connected apps**): it loses access within a minute.
 - `?mode=write` also lists the reversible writes, so the agent can ask for them; `?readonly=1` leaves only the reads; `?mode=code` is [Code Mode](#code-mode).
 - The tool catalog is published at [`mcp.faable.com/tools.json`](https://mcp.faable.com/tools.json) and [`mcp.faable.com/llms.txt`](https://mcp.faable.com/llms.txt).
 

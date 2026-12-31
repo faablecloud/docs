@@ -47,7 +47,7 @@ import Fastify from 'fastify'
 const app = Fastify({ logger: true })
 
 await app.register(faableAuth, {
-  domain: 'your-domain.auth.faable.link',
+  domain: 'your-domain.faableauth.com',
   audience: 'https://api.myapp.com' // your API identifier
 })
 ```
@@ -96,7 +96,7 @@ And these are the answers when something is wrong:
 Create a **Machine to Machine** [client](../clients.md) in the dashboard and get a token for your API:
 
 ```bash
-TOKEN=$(curl -s -X POST 'https://your-domain.auth.faable.link/oauth/token' \
+TOKEN=$(curl -s -X POST 'https://your-domain.faableauth.com/oauth/token' \
   -H 'content-type: application/json' \
   -d '{
     "grant_type": "client_credentials",

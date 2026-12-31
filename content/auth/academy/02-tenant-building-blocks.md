@@ -16,7 +16,7 @@ rank: none
 
 From the [Get Started](../get-started.md) guide:
 
-- **Account** — your auth **tenant**. Hosted at `https://<account>.auth.faable.link`
+- **Account** — your auth **tenant**. Hosted at `https://<account>.faableauth.com`
   or under your own [custom domain](../custom-domain.md). Everything below hangs off
   the account.
 - **[Connections](../connections.md)** — _sources of users_: database (email +
@@ -38,7 +38,7 @@ Account (tenant)
 ## How a tenant is resolved: by host
 
 Faable Auth is **multi-tenant**. The tenant is determined from the **host** of the
-incoming request: `acme.auth.faable.link` → the _acme_ account; a custom domain like
+incoming request: `acme.faableauth.com` → the _acme_ account; a custom domain like
 `login.acme.com` → whichever account claims it. Each account has its own keystore,
 clients, connections and users — they are fully isolated.
 

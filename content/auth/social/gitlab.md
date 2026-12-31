@@ -14,7 +14,7 @@ Faable sends users to `https://gitlab.com/oauth/authorize`, exchanges the code a
 ## Prerequisites
 
 - A GitLab.com account (a group-owned application is recommended for production).
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

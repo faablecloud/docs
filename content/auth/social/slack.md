@@ -12,7 +12,7 @@ Faable sends users to `https://slack.com/openid/connect/authorize`, exchanges th
 ## Prerequisites
 
 - A Slack workspace where you can create apps.
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

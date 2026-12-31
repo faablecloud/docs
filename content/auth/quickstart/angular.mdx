@@ -25,7 +25,7 @@ In the [Faable Dashboard](https://dashboard.faable.com), create a **Client** for
 - **Allowed Logout URLs:** `http://localhost:4200`.
 - **Allowed Web Origins:** `http://localhost:4200`.
 
-Note your **auth domain** (`your-domain.auth.faable.link`) and **Client ID**. SPAs are public clients — no client secret is involved.
+Note your **auth domain** (`your-domain.faableauth.com`) and **Client ID**. SPAs are public clients — no client secret is involved.
 
 ---
 
@@ -52,7 +52,7 @@ import { createClient, type Session } from "@faable/auth-js";
 @Injectable({ providedIn: "root" })
 export class AuthService {
   private auth = createClient({
-    domain: "your-domain.auth.faable.link",
+    domain: "your-domain.faableauth.com",
     clientId: "YOUR_CLIENT_ID",
     redirectUri: window.location.origin + "/callback",
   });

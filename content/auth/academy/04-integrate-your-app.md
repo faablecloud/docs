@@ -21,7 +21,7 @@ the session, and refreshes tokens. You only need your tenant **domain** and **Cl
 import { createClient } from '@faable/auth-js'
 
 export const auth = createClient({
-  domain: 'your-tenant.auth.faable.link',
+  domain: 'your-tenant.faableauth.com',
   clientId: '<your_client_id>'
 })
 ```

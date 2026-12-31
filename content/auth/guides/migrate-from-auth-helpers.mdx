@@ -49,7 +49,7 @@ Keep `fastify-plugin` if your own code uses it.
 + import faableAuth from '@faable/auth-sdk/fastify'
 
   await app.register(faableAuth, {
-    domain: 'your-domain.auth.faable.link',
+    domain: 'your-domain.faableauth.com',
 +   audience: 'https://api.myapp.com'
   })
 ```
@@ -80,7 +80,7 @@ const m2m = authClientCredentials(
     client_secret: process.env.FAABLE_AUTH_CLIENT_SECRET!,
     audience: 'https://api.myapp.com' // the API you are calling
   },
-  { domain: 'https://your-domain.auth.faable.link' }
+  { domain: 'https://your-domain.faableauth.com' }
 )
 
 const api = axios.create({ baseURL: 'https://api.myapp.com' })

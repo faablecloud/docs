@@ -33,7 +33,7 @@ console.log(account.disabled_at, account.disabled_by) // '2026-11-28T10:58:04.04
 await api.accountEnable(accountId)
 ```
 
-Or over raw HTTP against your tenant (e.g. `https://acme.auth.faable.link`):
+Or over raw HTTP against your tenant (e.g. `https://acme.faableauth.com`):
 
 ```http
 POST /account/account_123/disable

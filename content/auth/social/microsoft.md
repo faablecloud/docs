@@ -11,13 +11,13 @@ Faable Auth runs the standard [Microsoft identity platform Authorization Code fl
 
 ## Two ways to enable it
 
-|                           | **Faable's shared app**                                         | **Your own Entra app**                          |
-| ------------------------- | --------------------------------------------------------------- | ----------------------------------------------- |
-| Setup                     | Toggle the connection on. No Azure portal.                      | Register an app in Entra ID, paste credentials. |
-| Consent screen shows      | Faable                                                          | Your company name                               |
-| Redirect URI at Microsoft | `https://faable.auth.faable.link/callback` (already registered) | `https://{YOUR_DOMAIN}/callback`                |
-| Restrict to one directory | ❌ Not possible                                                 | ✅ Yes                                          |
-| Good for                  | Trying it out, side projects                                    | Production, anything branded                    |
+|                           | **Faable's shared app**                                 | **Your own Entra app**                          |
+| ------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
+| Setup                     | Toggle the connection on. No Azure portal.              | Register an app in Entra ID, paste credentials. |
+| Consent screen shows      | Faable                                                  | Your company name                               |
+| Redirect URI at Microsoft | `https://auth.faable.com/callback` (already registered) | `https://{YOUR_DOMAIN}/callback`                |
+| Restrict to one directory | ❌ Not possible                                         | ✅ Yes                                          |
+| Good for                  | Trying it out, side projects                            | Production, anything branded                    |
 
 Leaving **Client ID** and **Client Secret** empty puts the connection on Faable's shared app registration; filling them in switches it to yours. The connection's read-only `is_using_default_credentials` field tells you which mode it's in.
 
@@ -31,7 +31,7 @@ Leaving **Client ID** and **Client Secret** empty puts the connection on Faable'
 2. Choose **Microsoft** as the connection type.
 3. Name the connection (e.g. `microsoft`), leave **Client ID** and **Client Secret** empty, toggle **Enabled** on and save.
 
-Sign-in works immediately. Because Google, GitHub and Microsoft all require an **exact, non-wildcard** redirect URI — and per-tenant subdomains cannot all be registered in one app — connections on shared credentials send Microsoft to a single central callback (`https://faable.auth.faable.link/callback`). That host acts as a pure relay: it forwards `?code&state` to your own auth domain, where the session cookie is set. Nothing to configure on your side, but it's why the consent screen says Faable.
+Sign-in works immediately. Because Google, GitHub and Microsoft all require an **exact, non-wildcard** redirect URI — and per-tenant subdomains cannot all be registered in one app — connections on shared credentials send Microsoft to a single central callback (`https://auth.faable.com/callback`). That host acts as a pure relay: it forwards `?code&state` to your own auth domain, where the session cookie is set. Nothing to configure on your side, but it's why the consent screen says Faable.
 
 ---
 
@@ -40,7 +40,7 @@ Sign-in works immediately. Because Google, GitHub and Microsoft all require an *
 ### Find your Faable Auth domain
 
 1. In the Faable Dashboard, go to **Auth → Settings → Custom Domains**.
-2. Without a custom domain, your Faable Auth domain is `{YOUR_FAABLEAUTH_NAME}.auth.faable.link`.
+2. Without a custom domain, your Faable Auth domain is `{YOUR_FAABLEAUTH_NAME}.faableauth.com`.
 3. Your redirect URI is:
 
    ```

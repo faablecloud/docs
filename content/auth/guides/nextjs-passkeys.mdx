@@ -27,7 +27,7 @@ In the [Faable Dashboard](https://dashboard.faable.com), open your auth account:
 
 <Callout type="warning">
   **Set the Relying Party ID before anyone enrols.** A passkey is bound to the
-  domain it was created on. If your login lives at `acme.auth.faable.link` today
+  domain it was created on. If your login lives at `acme.faableauth.com` today
   and moves to `auth.acme.com` tomorrow, every passkey stops working. In
   **Security → Two-step verification → WebAuthn Relying Party ID**, put a domain
   you own (`acme.com`): passkeys then work across every host under it, and the
@@ -57,7 +57,7 @@ On the hosted screen a user who has a passkey sees two things: the **Continue wi
 
 ### Why the ceremony is not in your app
 
-A WebAuthn credential is scoped to an **origin**. The passkey is created on `acme.auth.faable.link` (or your custom domain), so only pages served from that origin can ask the authenticator to sign with it. Your app on `app.acme.com` cannot — not with `@simplewebauthn/browser`, not with `navigator.credentials` directly. The browser refuses before any code of yours runs.
+A WebAuthn credential is scoped to an **origin**. The passkey is created on `acme.faableauth.com` (or your custom domain), so only pages served from that origin can ask the authenticator to sign with it. Your app on `app.acme.com` cannot — not with `@simplewebauthn/browser`, not with `navigator.credentials` directly. The browser refuses before any code of yours runs.
 
 That is why Faable hosts the enrolment and the challenge on the auth domain, and why this guide has no `credentials.get()` in it. The upside is that your app does not carry the WebAuthn dependency, the browser-specific autofill wiring, or the security-key edge cases; the hosted screen already does.
 
@@ -166,7 +166,7 @@ If your app also signs users in with the passwordless **OTP grant** — codes ex
 
 ## Testing locally
 
-WebAuthn only allows a non-HTTPS origin on `localhost`. The hosted screens run on the auth domain over HTTPS, so **local development of your Next.js app works unchanged** — the ceremony never runs on `localhost:3000`, it runs on `acme.auth.faable.link`.
+WebAuthn only allows a non-HTTPS origin on `localhost`. The hosted screens run on the auth domain over HTTPS, so **local development of your Next.js app works unchanged** — the ceremony never runs on `localhost:3000`, it runs on `acme.faableauth.com`.
 
 To try Face ID without a phone, Chrome's DevTools has a virtual authenticator: **More tools → WebAuthn → Enable virtual authenticator environment**, add an authenticator with _internal_ transport and _user verification_ on. Register a passkey from the hosted security page, sign out, and the next sign-in offers it from the email field.
 

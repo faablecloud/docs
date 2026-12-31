@@ -51,7 +51,7 @@ In the Google Cloud Console, [configure your Google OAuth consent screen](https:
 To create a Google OAuth 2.0 Client, you need your FaableAuth domain, which you can find in the FaableAuth Dashboard.
 
 1. Navigate to **Auth → Settings → Custom Domains**.
-1. If you haven’t configured a custom domain, your FaableAuth domain name is `{YOUR_FAABLEAUTH_NAME}.auth.faable.link`. Your redirect URI is `https://{YOUR_FAABLEAUTH_NAME}.auth.faable.link/callback`.
+1. If you haven’t configured a custom domain, your FaableAuth domain name is `{YOUR_FAABLEAUTH_NAME}.faableauth.com`. Your redirect URI is `https://{YOUR_FAABLEAUTH_NAME}.faableauth.com/callback`.
 
 In the Google Cloud Console, [create a new OAuth 2.0 Client](https://console.cloud.google.com/auth/clients/create):
 

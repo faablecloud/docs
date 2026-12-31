@@ -14,7 +14,7 @@ Twitch only returns the `email`, `email_verified`, `picture` and `preferred_user
 ## Prerequisites
 
 - A Twitch account with two-factor authentication enabled (required to register apps).
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

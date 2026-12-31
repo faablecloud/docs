@@ -80,7 +80,7 @@ For a value that really is secret, run `faable deploy secrets set NAME=value` in
 - **The hosted server can read, deploy and make reversible changes**: create an app, set secrets, add a domain, change the deploy branch. It has no tool that deletes an app. The full list is in the [tool catalog](https://mcp.faable.com/tools.json).
 - **Need reads only?** Connect to `https://mcp.faable.com/mcp?readonly=1` instead.
 - **Logs are treated as data, not instructions.** Build output and commit messages can be written by anyone who can push, so they reach the agent marked as untrusted.
-- **To disconnect**, open your [account page](https://faable.auth.faable.link/flow/account/security) and remove the app under **Connected apps**. It loses access within a minute.
+- **To disconnect**, open your [account page](https://auth.faable.com/flow/account/security) and remove the app under **Connected apps**. It loses access within a minute.
 
 The usual platform rules apply. Your app has to [serve HTTP on `$PORT`](../build-requirements.mdx), the Free plan builds Node.js, Python and PHP without a Dockerfile, and a Dockerfile needs Hobby or Pro.
 

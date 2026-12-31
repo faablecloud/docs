@@ -25,7 +25,7 @@ In the [Faable Dashboard](https://dashboard.faable.com), create a **Client** for
 - **Allowed Logout URLs:** `http://localhost:5173`.
 - **Allowed Web Origins:** `http://localhost:5173`.
 
-Note your **auth domain** (`your-domain.auth.faable.link`) and **Client ID**. SPAs are public clients — no client secret is involved.
+Note your **auth domain** (`your-domain.faableauth.com`) and **Client ID**. SPAs are public clients — no client secret is involved.
 
 You also need **Node.js 22.17+**, which SvelteKit 3 requires.
 
@@ -85,7 +85,7 @@ export const variables = defineEnvVars({
   FAABLE_AUTH_DOMAIN: {
     public: true,
     static: true,
-    description: 'Faable Auth tenant domain, e.g. acme.auth.faable.link',
+    description: 'Faable Auth tenant domain, e.g. acme.faableauth.com',
     schema: required('FAABLE_AUTH_DOMAIN')
   },
   FAABLE_AUTH_CLIENT_ID: {
@@ -105,7 +105,7 @@ export const variables = defineEnvVars({
 
 ```bash
 # .env
-FAABLE_AUTH_DOMAIN=your-domain.auth.faable.link
+FAABLE_AUTH_DOMAIN=your-domain.faableauth.com
 FAABLE_AUTH_CLIENT_ID=YOUR_CLIENT_ID
 ```
 

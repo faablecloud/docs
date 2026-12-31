@@ -13,7 +13,7 @@ X uses OAuth 2.0 Authorization Code with PKCE. Faable runs PKCE (`S256`) and aut
 
 - An [X Developer Portal](https://developer.x.com/) account with a Project and an App.
 - Public **privacy policy** and **terms of service** URLs, if you want users' email addresses.
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

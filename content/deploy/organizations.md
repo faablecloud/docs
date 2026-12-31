@@ -35,7 +35,7 @@ Then click **Verify**. A domain belongs to one organization; public email provid
 
 ## Sign in with your identity provider
 
-Under **Identity provider**, enter any OpenID Connect provider: issuer, authorization, token and userinfo URLs, client ID and secret. Register `https://faable.auth.faable.link/callback` as its redirect URL.
+Under **Identity provider**, enter any OpenID Connect provider: issuer, authorization, token and userinfo URLs, client ID and secret. Register `https://auth.faable.com/callback` as its redirect URL.
 
 The natural choice is **your own Faable Auth tenant**: your company already signs in there with its own rules (MFA, passkeys), and it becomes your company's SSO for Faable. Okta, Microsoft Entra and Google Workspace work the same way.
 

@@ -14,7 +14,7 @@ Faable sends users to `https://accounts.spotify.com/authorize`, exchanges the co
 ## Prerequisites
 
 - A Spotify account.
-- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.auth.faable.link` or your [custom domain](../custom-domain.md)).
+- Your Faable Auth domain (`{YOUR_FAABLEAUTH_NAME}.faableauth.com` or your [custom domain](../custom-domain.md)).
 
 ## Find your redirect URI
 

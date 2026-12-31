@@ -93,17 +93,17 @@ Use this only if you cannot use Connect, or if you manage the configuration as c
 4. Create the [roles](#roles) your users need, at least `administrator`, and give it to yourself.
 5. Fill the **Manual configuration** section of the settings page:
 
-| Field         | Value                                                                                                                |
-| ------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Tenant domain | Your tenant URL, e.g. `https://acme.auth.faable.link`, or its [custom domain](../custom-domain.md). Must be `https`. |
-| Client ID     | The client's ID.                                                                                                     |
-| Client secret | The client's secret. It is stored encrypted with the site's salts.                                                   |
+| Field         | Value                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Tenant domain | Your tenant URL, e.g. `https://acme.faableauth.com`, or its [custom domain](../custom-domain.md). Must be `https`. |
+| Client ID     | The client's ID.                                                                                                   |
+| Client secret | The client's secret. It is stored encrypted with the site's salts.                                                 |
 
 **Environment variables or `wp-config.php`.** Every setting can also come from an environment variable or a PHP constant of the same name. A value set this way wins over the settings page and shows there read-only.
 
 ```php
 // wp-config.php
-define( 'FAABLE_AUTH_DOMAIN', 'https://acme.auth.faable.link' );
+define( 'FAABLE_AUTH_DOMAIN', 'https://acme.faableauth.com' );
 define( 'FAABLE_AUTH_CLIENT_ID', '...' );
 define( 'FAABLE_AUTH_CLIENT_SECRET', '...' );
 ```

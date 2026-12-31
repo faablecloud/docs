@@ -40,7 +40,7 @@ The SDK manages the whole lifecycle: it stores the session, runs a background ti
 import { createClient } from '@faable/auth-js'
 
 const auth = createClient({
-  domain: 'your-domain.auth.faable.link',
+  domain: 'your-domain.faableauth.com',
   clientId: 'YOUR_CLIENT_ID'
 })
 
@@ -85,7 +85,7 @@ The token's `audience` is preserved automatically from the original grant — yo
 
 ```bash
 curl --request POST \
-  --url 'https://your-domain.auth.faable.link/oauth/token' \
+  --url 'https://your-domain.faableauth.com/oauth/token' \
   --header 'content-type: application/x-www-form-urlencoded' \
   --data 'grant_type=refresh_token' \
   --data 'client_id=YOUR_CLIENT_ID' \
