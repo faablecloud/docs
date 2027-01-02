@@ -22,12 +22,12 @@ Content-Type: application/json
 }
 ```
 
-| Parameter  | Required | Description                                                                                                                   |
-| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `secret`   | yes      | The site's secret key, `fcs_sk_…`. It can go in the header `Authorization: Bearer fcs_sk_…` instead of the body.              |
-| `response` | yes      | The token, as the form sent it in `faable-challenge-response`. Tokens start with `fct_`; send it whole, up to 100 characters. |
-| `remoteip` | no       | The IP address of the person who sent the form. It never fails the check; `remoteip_match` reports the comparison.            |
-| `action`   | no       | The action you expect. When present and different from the one the widget used, the check fails with `action-mismatch`.       |
+| Parameter  | Required | Description                                                                                                                                                                             |
+| ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `secret`   | yes      | The site's secret key, `fcs_sk_…`. It can go in the header `Authorization: Bearer fcs_sk_…` instead of the body.                                                                        |
+| `response` | yes      | The token, as the form sent it in `faable-challenge-response`. Tokens start with `fct_`; send it whole, up to 100 characters.                                                           |
+| `remoteip` | no       | The IP address of the person who sent the form. It fails the check only if the site [requires it](/challenge/required-rules#the-same-ip-rule); `remoteip_match` reports the comparison. |
+| `action`   | no       | The action you expect. When present and different from the one the widget used, the check fails with `action-mismatch`.                                                                 |
 
 The body can be **JSON** or **form-encoded** (`application/x-www-form-urlencoded`), so a backend that already posts to a `siteverify` endpoint can send the same fields:
 
@@ -91,10 +91,11 @@ A known secret always gets `200`, whether the token passes or not. Read `success
 | `signals`        | What looked like a bot in the request, by name. Empty for an ordinary one. [The list](#signals-and-their-default-weight).                                 |
 | `bot_score`      | How much the request looks like a bot, from 0 to 100. See [Bot score](#bot-score).                                                                        |
 | `remoteip_match` | `true` or `false` when you sent `remoteip`: whether it is the IP that solved the challenge. `null` when you did not send it.                              |
+| `failed_rules`   | Only with `required-rule-failed`: the [required rules](/challenge/required-rules) the form did not meet.                                                  |
 | `error-codes`    | Why it failed. Empty on success.                                                                                                                          |
 | `receipt`        | On success only: a [signed receipt](#receipts) that the check passed, to hand on to [Faable Auth](/challenge/faable-auth) or to another service of yours. |
 
-On a failure, `site_id` and the other details come back when the token was found (an `action-mismatch` or `automation-detected`), and only `success` and `error-codes` otherwise.
+On a failure, `site_id` and the other details come back when the token was found (`action-mismatch`, `automation-detected` or `required-rule-failed`), and only `success` and `error-codes` otherwise.
 
 ### Bot score
 
@@ -108,7 +109,7 @@ On a failure, `site_id` and the other details come back when the token was found
 | `parts`  | The signals that count and the points each one adds, the heaviest first.   |
 | `bands`  | The score each band starts at in your project. Below `medium` it is `low`. |
 
-**It never changes `success`.** A check can pass with a high score: the token is valid, and the score tells you to look twice. Use it for what `success` cannot decide, such as holding a message for review:
+**It never changes `success`.** A check can pass with a high score: the token is valid, and the score tells you to look twice. To make one signal refuse a form, use a [required rule](/challenge/required-rules). Use it for what `success` cannot decide, such as holding a message for review:
 
 ```js
 const check = await res.json() // the answer of /v1/verify
@@ -144,9 +145,9 @@ Open **Challenge → Bot score** in the dashboard to change the points of each s
 
 Faable Auth reads the same score. In an application with **Hold to continue** turned on, a signup in the `high` or `very_high` band has to hold a button to go on, so your weights and bands decide who is asked.
 
-### Why `remoteip` does not decide
+### Why `remoteip` does not decide by default
 
-A browser on a dual-stack network can reach `challenge.faable.com` over IPv4 and your site over IPv6, or the reverse, so the same person shows two different addresses. Failing on a mismatch would reject real people. Use `remoteip_match` as one more signal if it suits you — for example, to add a step on a payment form — not as a reason to refuse.
+A browser on a dual-stack network can reach `challenge.faable.com` over IPv4 and your site over IPv6, or the reverse, so the same person shows two different addresses. Failing on a mismatch would reject real people. Use `remoteip_match` as one more signal if it suits you — for example, to add a step on a payment form — or turn on the [same-IP rule](/challenge/required-rules#the-same-ip-rule), which leaves the IPv4 and IPv6 case out.
 
 ## Error codes
 
@@ -158,6 +159,7 @@ A browser on a dual-stack network can reach `challenge.faable.com` over IPv4 and
 | `timeout-or-duplicate`   | 200  | The token is expired (older than 5 minutes), was already verified, or belongs to another site. The three look the same on purpose. |
 | `action-mismatch`        | 200  | You sent an `action` and the widget used a different one. The token is spent anyway.                                               |
 | `automation-detected`    | 200  | The site is set to refuse automated browsers, and this one was headless or filled in the hidden field. The token is spent.         |
+| `required-rule-failed`   | 200  | The form did not meet a [rule the site requires](/challenge/required-rules). `failed_rules` says which. The token is spent.        |
 
 ## Token rules
 
