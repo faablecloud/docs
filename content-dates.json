@@ -433,7 +433,7 @@
   },
   "content/challenge/get-started.md": {
     "published": "2026-11-18T18:36:12.680Z",
-    "modified": "2026-12-31T18:16:24.371Z"
+    "modified": "2027-01-02T13:22:22.884Z"
   },
   "content/challenge/index.mdx": {
     "published": "2026-11-18T18:36:12.680Z",
@@ -443,9 +443,13 @@
     "published": "2026-11-18T18:36:12.680Z",
     "modified": "2026-11-18T18:36:12.680Z"
   },
+  "content/challenge/required-rules.md": {
+    "published": "2027-01-02T13:21:21.611Z",
+    "modified": "2027-01-02T13:22:22.884Z"
+  },
   "content/challenge/verify.md": {
     "published": "2026-11-18T18:36:12.680Z",
-    "modified": "2026-12-31T18:55:26.606Z"
+    "modified": "2027-01-02T13:22:22.884Z"
   },
   "content/challenge/widget.md": {
     "published": "2026-11-18T18:36:12.680Z",

@@ -133,7 +133,7 @@ A few things worth knowing from the start:
 
 - **One token, one verify.** Verifying consumes the token. A second call with the same token answers `timeout-or-duplicate`.
 - **Five minutes.** A token not verified within 5 minutes of being issued expires.
-- **`remoteip` is optional** and never fails the check: `remoteip_match` tells you whether it is the IP that solved the challenge, for you to weigh.
+- **`remoteip` is optional** and does not fail the check on its own: `remoteip_match` tells you whether it is the IP that solved the challenge. To refuse a form sent from another IP, turn on that [required rule](/challenge/required-rules).
 - **`action` is optional.** Send the label your widget used (`contact`) and a token from another form of yours fails with `action-mismatch`.
 
 The full reference — every field, every error code and the signed receipt — is in [Verify API](/challenge/verify).
